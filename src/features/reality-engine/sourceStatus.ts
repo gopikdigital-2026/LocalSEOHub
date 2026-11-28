@@ -68,7 +68,12 @@ export function sourceDisplayStatus(
   if (entry.dependsOn) {
     if (parent?.status === 'error' || parent?.status === 'permissions_required') return 'unavailable';
     if (parent?.status !== 'connected' || !parent.verified_at) return 'pending';
-    return source?.status === 'connected' ? 'verified' : 'pending';
+    switch (source?.status) {
+      case 'connected': return 'verified';
+      case 'permissions_required': return 'permissions';
+      case 'error': return 'error';
+      default: return 'pending';
+    }
   }
 
   if (entry.id === 'google_business' && source) {

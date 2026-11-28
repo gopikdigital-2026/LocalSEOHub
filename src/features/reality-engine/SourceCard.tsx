@@ -35,6 +35,8 @@ const COPY = {
     comingSoon: 'Esta integración aún no existe. No mostramos datos de ella.',
     dependsPending: 'Se activa automáticamente al conectar Google Business Profile.',
     dependsUnavailable: 'No disponible mientras la conexión con Google Business Profile tenga un error. Revísala en su tarjeta.',
+    dependsPermissions: 'Google no ha permitido leer las reseñas en la última sincronización. Tu ficha sigue conectada; no mostramos un número de reseñas sin una respuesta válida de Google.',
+    dependsError: 'No pudimos leer las reseñas de Google en la última sincronización. Tu ficha sigue conectada; lo intentaremos de nuevo en la próxima sincronización.',
     reviewCount: (n: number) => `${n} reseñas en tu ficha de Google`,
   },
   en: {
@@ -56,6 +58,8 @@ const COPY = {
     comingSoon: 'This integration does not exist yet. We show no data from it.',
     dependsPending: 'Turns on automatically when Google Business Profile is connected.',
     dependsUnavailable: 'Unavailable while the Google Business Profile connection has an error. Check it on its card.',
+    dependsPermissions: 'Google did not allow reading reviews during the last sync. Your listing is still connected; we show no review count without a valid Google response.',
+    dependsError: 'We could not read your Google reviews during the last sync. Your listing is still connected; we will try again on the next sync.',
     reviewCount: (n: number) => `${n} reviews on your Google listing`,
   },
 };
@@ -138,7 +142,7 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
     ? null
     : isGBP
       ? (gbpNeedsRetry || status === 'pending' ? gbpErrorMessage(source.last_error, lang) : null)
-      : status === 'error' ? source.last_error : null;
+      : status === 'error' && !dependent ? source.last_error : null;
   const reviewCount = dependent && status === 'verified' && typeof source?.metadata.reviewCount === 'number'
     ? source.metadata.reviewCount
     : null;
@@ -148,11 +152,16 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
   if (status === 'coming_soon') {
     action = <span className="text-v2-xs text-v2-text-tertiary italic">{t.comingSoon}</span>;
   } else if (dependent) {
-    if (status === 'pending' || status === 'unavailable') {
+    const hint = status === 'pending' ? t.dependsPending
+      : status === 'unavailable' ? t.dependsUnavailable
+      : status === 'permissions' ? t.dependsPermissions
+      : status === 'error' ? t.dependsError
+      : null;
+    if (hint) {
       action = (
         <p className="flex items-start gap-1.5 text-[11px] text-v2-text-secondary">
           <Info size={12} className="mt-0.5 shrink-0" />
-          {status === 'pending' ? t.dependsPending : t.dependsUnavailable}
+          {hint}
         </p>
       );
     }
