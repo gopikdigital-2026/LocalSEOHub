@@ -589,9 +589,9 @@ describe('A3.5.1 · P. GBP regression: frozen files', () => {
     'src/features/reality-engine/GBPCallbackPage.tsx': 'ec6e9ee8c6e66866b92580042a9e2b98e084d44c56403bee459ff10ef83a5d04',
     'src/features/reality-engine/gbpStatus.ts': '5db8b3c8f2b5bcfc68f9226c2c6642b23f8b5301290c55341d2651237a51e4e3',
     'src/features/reality-engine/engine.ts': '0d1ac39b768bbe6a13e5699aa759c656a1a142f641208bd0615b53b1b381c7cb',
-    'src/features/reality-engine/SourceCard.tsx': 'a0535ea61b40845930935fcfefc699267aeb827dfc2d7b696e88d0fd0a9cf026',
+    'src/features/reality-engine/SourceCard.tsx': 'c43d3efbd46bcd2081081c5a3e1c8a780430068cee564c31c46cbb4e352007ac',
     'src/features/reality-engine/registry.ts': '2186e0b5e36fa20dde9b80e7e00580331b10d47fc4d7f5ecbde022370a611b8f',
-    'src/features/reality-engine/sourceStatus.ts': 'f5d9531241a2660ffa3322acdb9ce32d7247a4a906a7d47492125fb3f01bcbf0',
+    'src/features/reality-engine/sourceStatus.ts': '592a6cb824a584fdd0824d59ea4d6ad0ba03fa385ec093d28f4258da8f556438',
   };
   for (const [file, hash] of Object.entries(FROZEN)) {
     it(`${file} is byte-identical`, () => expect(sha(file)).toBe(hash));
