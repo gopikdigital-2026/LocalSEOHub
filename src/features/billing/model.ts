@@ -42,7 +42,7 @@ export function parseBillingStatus(raw: unknown, clientNow: number = Date.now())
   const offset = serverNow ? Date.parse(serverNow) - clientNow : 0;
   return {
     state,
-    hasPremium: r.has_premium === true && PREMIUM_STATES.has(state),
+    hasPremium: r.has_premium === true && (PREMIUM_STATES.has(state) || r.internal_test_entitlement === true),
     trialStartedAt: str(r.trial_started_at),
     trialEndsAt: str(r.trial_ends_at),
     subscriptionStatus: str(r.subscription_status),

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { AlertTriangle, Check, CreditCard, Info, Loader2, RefreshCw, ShieldCheck, X } from 'lucide-react';
 import { useBilling } from './BillingContext';
 import { billingCopy, type BillingCopy } from './billingCopy';
-import { canSubscribe as canSubscribeIn, formatBillingDate, serverNow, trialCountdown, PRICE_LABEL, type BillingStatus } from './model';
+import { canSubscribe as canSubscribeIn, formatBillingDate, serverNow, trialCountdown, PRICE_LABEL, PREMIUM_STATES, type BillingStatus } from './model';
 import { useBillingAction } from './useBillingAction';
 import { trackPaywallViewed } from './analytics';
 import { runBillingAction } from './repository';
@@ -110,12 +110,15 @@ export default function BillingPage() {
   if (!status) return <LoadingState />;
 
   const s = status.state;
-  const canSubscribe = canSubscribeIn(s);
+  // Premium granted by the server without a trial or Stripe subscription: internal temporary access.
+  const internalAccess = status.hasPremium && !PREMIUM_STATES.has(s);
+  const canSubscribe = canSubscribeIn(s) && !internalAccess;
   const hasSubscription = s === 'SUBSCRIPTION_ACTIVE' || s === 'SUBSCRIPTION_CANCELING' || s === 'SUBSCRIPTION_PAST_DUE' || s === 'PAYMENT_PENDING';
   const periodEnd = status.currentPeriodEnd ? formatBillingDate(status.currentPeriodEnd, lang) : '';
   const busy = pending !== null;
 
-  const headline = s === 'TRIAL_EXPIRED' ? { t: c.upgradeTitle, b: c.upgradeBody }
+  const headline = internalAccess ? { t: c.internalAccessTitle, b: c.internalAccessBody }
+    : s === 'TRIAL_EXPIRED' ? { t: c.upgradeTitle, b: c.upgradeBody }
     : s === 'SUBSCRIPTION_CANCELED' ? { t: c.canceledTitle, b: c.canceledBody }
     : s === 'SUBSCRIPTION_PAST_DUE' ? { t: c.pastDueTitle, b: c.pastDueBody }
     : s === 'PAYMENT_PENDING' ? { t: c.pendingTitle, b: c.pendingBody }
@@ -150,7 +153,7 @@ export default function BillingPage() {
       )}
 
       {headline && (
-        <section className="rounded-v2-xl border border-v2-warning-200 bg-v2-warning-50 p-5">
+        <section className={`rounded-v2-xl border p-5 ${internalAccess ? 'border-v2-primary-200 bg-v2-primary-50' : 'border-v2-warning-200 bg-v2-warning-50'}`}>
           <h2 className="text-v2-base font-semibold text-v2-text-primary">{headline.t}</h2>
           <p className="mt-1 text-v2-sm text-v2-text-secondary leading-relaxed">{headline.b}</p>
         </section>

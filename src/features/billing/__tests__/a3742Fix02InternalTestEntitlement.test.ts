@@ -77,9 +77,35 @@ describe('A3.7.4.2 FIX02 · internal owner/admin E2E entitlement', () => {
     expect(code).not.toMatch(/INSERT INTO public\.internal_test_entitlements/);
   });
 
-  it('8. the browser model still refuses to upgrade a non-premium state on its own', () => {
-    const s = parseBillingStatus({ state: 'TRIAL_EXPIRED', has_premium: true, internal_test_entitlement: true, server_now: '2026-10-29T00:00:00Z' });
-    expect(s.hasPremium).toBe(false);
+  describe('8. browser model honours only a server-confirmed internal entitlement', () => {
+    const now = '2026-11-28T00:00:00Z';
+    const parse = (extra: Record<string, unknown>) =>
+      parseBillingStatus({ state: 'TRIAL_EXPIRED', server_now: now, ...extra }).hasPremium;
+
+    it('expired trial without internal access stays blocked', () => {
+      expect(parse({ has_premium: false, internal_test_entitlement: false })).toBe(false);
+      expect(parse({ has_premium: false })).toBe(false);
+    });
+
+    it('expired trial with a server-confirmed internal entitlement is allowed', () => {
+      expect(parse({ has_premium: true, internal_test_entitlement: true })).toBe(true);
+    });
+
+    it('expired or revoked internal access (server reports false) stays blocked', () => {
+      expect(parse({ has_premium: false, internal_test_entitlement: false })).toBe(false);
+    });
+
+    it('never grants access from a lone or malformed flag', () => {
+      expect(parse({ has_premium: false, internal_test_entitlement: true })).toBe(false);
+      expect(parse({ has_premium: true, internal_test_entitlement: 'true' })).toBe(false);
+      expect(parse({ has_premium: 'true', internal_test_entitlement: true })).toBe(false);
+      expect(parse({ has_premium: true })).toBe(false);
+    });
+
+    it('the value is read only from the billing_status RPC response', () => {
+      expect(read('src/features/billing/repository.ts')).toContain("db.rpc('billing_status')");
+      expect(read('src/features/billing/model.ts')).not.toMatch(/localStorage|sessionStorage|location\.|URLSearchParams/);
+    });
   });
 
   it('9. rate limits and per-publication generation caps are untouched', () => {

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, Clock, CreditCard, Gift, Loader2, Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { useBilling } from './BillingContext';
 import { billingCopy } from './billingCopy';
-import { canSubscribe, formatBillingDate, needsUpgrade, serverNow, trialCountdown, PRICE_LABEL } from './model';
+import { canSubscribe, formatBillingDate, needsUpgrade, serverNow, trialCountdown, PREMIUM_STATES, PRICE_LABEL } from './model';
 import { trackPaywallViewed } from './analytics';
 import { useBillingAction } from './useBillingAction';
 import { useI18n } from '../../lib/i18n';
@@ -80,7 +80,7 @@ export function TrialBanner() {
     );
   }
 
-  if (status.state === 'SUBSCRIPTION_PAST_DUE' || status.state === 'PAYMENT_PENDING' || needsUpgrade(status.state)) {
+  if (status.state === 'SUBSCRIPTION_PAST_DUE' || status.state === 'PAYMENT_PENDING' || (needsUpgrade(status.state) && !status.hasPremium)) {
     const pastDue = status.state === 'SUBSCRIPTION_PAST_DUE';
     const pending = status.state === 'PAYMENT_PENDING';
     const title = pastDue ? c.pastDueTitle : pending ? c.pendingTitle : status.state === 'TRIAL_EXPIRED' ? c.ended : c.canceledTitle;
@@ -215,7 +215,7 @@ export function PlanCard() {
         <p className="mt-1 mb-4 text-v2-xs text-v2-text-secondary">
           {canceling && status.currentPeriodEnd ? c.cancelingBody(formatBillingDate(status.currentPeriodEnd, lang)) : c.planDesc}
         </p>
-        {canSubscribe(status.state) ? (
+        {canSubscribe(status.state) && !(status.hasPremium && !PREMIUM_STATES.has(status.state)) ? (
           <SubscribeButton className="w-full text-v2-xs py-2.5" />
         ) : (
           <Link to="/facturacion" className="w-full inline-flex justify-center v2-btn-primary text-v2-xs py-2.5">

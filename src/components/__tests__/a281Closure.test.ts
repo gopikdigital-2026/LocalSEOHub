@@ -46,7 +46,7 @@ describe('A2.8.1 closure · auth and billing untouched', () => {
     'supabase/functions/stripe-webhook/handler.ts': '942cfbf83aef8524d35d692c49210f357cf86ac5b171bf177c1dbfc5ccdbd1ee',
     'supabase/functions/stripe-webhook/logic.ts': 'fbf86fce0e91b8cbee1591f070de1cd2eb8590f0376b42a8bf78e3b362a4c508',
     'supabase/functions/stripe-webhook/index.ts': '484c39f7e3fa4b5a60a32bb0af1a40d37d5a8ac6ad86d396376c5b1ed74f2ffb',
-    'src/features/billing/model.ts': 'c069500da049bd7c0fbec016b76c7681952e06f8569a0d829c8733492aa90344',
+    'src/features/billing/model.ts': 'f810bb08ed79e2ed407d3ac08aba2d89bbeb0df70824ee005c31e57b55d8e123',
     'src/features/billing/repository.ts': 'c243e48afb4e95d7daa62bfc261f21da50c0a50910984b19fb68056ec1cf5a78',
     'src/features/billing/BillingProvider.tsx': '6fb95d54d9f8d55b10a9427e0408fe9ed5e17a052ed138cd3e6bf17c5954030e',
   };
