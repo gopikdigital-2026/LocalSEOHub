@@ -147,9 +147,15 @@ function classifyReviewsFetch(status: number): string {
   return "REVIEWS_FETCH_FAILED";
 }
 
-/** A count is only trusted when Google returned it explicitly; zero is never inferred. */
+/** Google omits totalReviewCount for a location without reviews, so zero is accepted only from a fully empty listing. */
+function isEmptyReviewListing(body: Record<string, unknown>): boolean {
+  return Object.keys(body).every((k) => k === "reviews") &&
+    (body.reviews === undefined || (Array.isArray(body.reviews) && body.reviews.length === 0));
+}
+
 export function parseReviewsSummary(body: unknown): ReviewsResult {
   if (!isObject(body)) return reviewsFailure("REVIEWS_INVALID_RESPONSE");
+  if (isEmptyReviewListing(body)) return { verified: true, count: 0, averageRating: null };
   const raw = body.totalReviewCount;
   const count = typeof raw === "number" ? raw : typeof raw === "string" && /^\d+$/.test(raw) ? Number(raw) : NaN;
   if (!Number.isSafeInteger(count) || count < 0) return reviewsFailure("REVIEWS_INVALID_RESPONSE");

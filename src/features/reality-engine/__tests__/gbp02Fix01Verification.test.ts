@@ -275,7 +275,7 @@ describe('GBP-02-FIX01: previously verified data, isolation and recommendations'
 
     it('a reviews failure never produces a false "get your first reviews" action', async () => {
       silence();
-      for (const reviews of [() => json({}, 503), () => json({}, 403), () => json({}, 429), () => raw('x'), () => json({})]) {
+      for (const reviews of [() => json({}, 503), () => json({}, 403), () => json({}, 429), () => raw('x'), () => json({ reviews: [] }, 500)]) {
         const h = harness({ reviews });
         await h.call();
         expect(verifiedIds(h)).not.toContain('gbp_get_first_reviews');

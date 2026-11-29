@@ -578,7 +578,7 @@ describe('A3.5.1 · P. GBP regression: frozen files', () => {
     'supabase/functions/gbp-oauth-callback/index.ts': 'd29725a135cb6ecc2f59cd1dbc20ab010293b189d7aad9a23c59b0e8c97bc427',
     'supabase/functions/gbp-disconnect/handler.ts': 'e2064c2b75165c6b521cb94f523c974b81ed913cdeb83eb12a6571fb477e2f28',
     'supabase/functions/gbp-disconnect/index.ts': '457b0734e0499d3703dd78c18dcca4c1802552fcea64d0049850748257f85d55',
-    'supabase/functions/gbp-sync/handler.ts': '915bedc7baa97f87a00c0b675ff7c86949f202554c067cee4ef8b2534c4aef84',
+    'supabase/functions/gbp-sync/handler.ts': '36766bdec4c41f32100a53e101d9130de758f92f64a32fe64693612bf0d92e4f',
     'supabase/functions/gbp-sync/index.ts': '748b7aba58828c8b481d3c2dff8f54d878cbc00bca112c38933c9a77177f8ac6',
     'supabase/functions/gbp-recover-attempt/handler.ts': '8467fa461754a1c8ea8e317112adbf1cb3ea17b3893a1ba6309f42ac4cb15437',
     'supabase/functions/gbp-recover-attempt/index.ts': 'ba0841a1e1b7aff9e9ce27261557e9501bed46d40be1b8f081806d8da0101a21',
