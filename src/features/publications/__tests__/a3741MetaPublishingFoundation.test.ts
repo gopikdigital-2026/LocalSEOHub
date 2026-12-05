@@ -511,7 +511,7 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       was: '7902658f9f56ad9db1059bf7111cd3b9ee786256f10b19ff0ac48b3e8d8b94ba',
       // A3.7.5.2 RE-PIN: InternalGuard wraps the hidden internal layout route (was now: ef7f7cdca4c0c0a952a90cff7e68e427c1decdf2655c68c72d9f1468d2b5029b)
       // A3.7.6.3 RE-PIN: /semana route + /plan redirect (was now: f0c81e90531415f57b28bc1c82851d7cf84b6cf0ebec13f03b9b91833c1b4f52)
-      now: '4466949b9560d932f092b0de91116b1240c8ffc87c4fce13496a9d571c467f3c',
+      now: '71f33e7693c5191564c6d6aeceb4811370e12ebac200f2ae3e0d71badbebc3a5', // GSC-03 RE-PIN (was 4466949b): Search Console OAuth (route, source card/registry/status, return capture)
     },
     'src/components/__tests__/a281TrustCleanup.test.ts': {
       was: 'cb6a925ab209873f69222303e0b7afc27a1ebfe0e4aaf3d6eecba3364da36c92',
@@ -519,7 +519,10 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // A3.7.5.2 RE-PIN: App pin + migration count 61->62 (was now: 6ca06357b8a69c5880143e6b3166ba4621c1b63ea4e78fb0b270da1c50243211)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: 3d09ed2e893d7ebeff5a5c542001123da6af3f90f24ef31bc2fe37600af45959)
       // A3.7.6.7 RE-PIN: ActionsProvider pin for read-only reconciliation (was now: 804246c9a2edf2ccc6f3d1c02fcb8302dc1a364b78eacbb289d7f72346d42b15)
-      now: '82259ae5a94c5a22a70551dc342a801aa107e9128439d83ffb0303213edac365',
+      // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: 82259ae5a94c5a22a70551dc342a801aa107e9128439d83ffb0303213edac365)
+      // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: 7604254ae7187773688819b2d4f08c8cef21cb658075f055b57065e25533b20c)
+      // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 89a050bdfd1320c40de0655aed0bfa202e69a3098e28316ec4b2bb94a5a28dff)
+      now: 'ccb44cf7ea4d22a8c1209cf37e7e73834f355b424e94879d8d7985b0000ccf9c',
     },
     'src/features/roadmap/__tests__/a273Roadmap.test.ts': {
       was: '1fd5954c53ffa07da661db906f323ede4fffa5509fc66c23e21d2e150cf1fb94',
@@ -527,21 +530,26 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // A3.7.5.2 RE-PIN: App pin + migration count 61->62 + a3752 exclusion (was now: d25610f06528ac2edf3723c5aa3659ab5ac03e0aab32c87dc25426aee799d301)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: 687257b4172e906863bf144ab73c46ef8441bd0c491ddfb8e65556b0ba1d2305)
       // A3.7.6.7 RE-PIN: ActionsProvider pin for read-only reconciliation (was now: cc367fa1f38117a97f3b221606e11f0bad820e49fefd3b3fee3289f6a5973fc2)
-      now: 'fb9fd0510e45f2ec314f3f2d43bb1c4262ca2c052092a03aa8f937f5d6953748',
+      // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: fb9fd0510e45f2ec314f3f2d43bb1c4262ca2c052092a03aa8f937f5d6953748)
+      // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: b94290d9ea541d1cdb3fd283d7db83a8ef1c5293956cb104243c89a56d2d93b5)
+      // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 1741b6290abe3f387bb146a80db9b75b4df04b877f4047bb4a713b9e82c9297a)
+      now: 'ac94ec2e29db6a49d1a97c6fd2f27e6c225893210d240fb655ef6a53b46d2fda',
     },
     'src/features/today-intelligence/__tests__/a272TodayIntelligence.test.ts': {
       was: 'e71fbc7bef4ea63c746bc1ce1b360c8c6529e7c3906b5447d9945a5419fbcf9f',
       // A3.7.4.3 GATE B.5 AUTHORIZED RE-PIN: migration count 60->61 (was now: f5b72768a745b70ea7cba7684f41fb0b30aa3e302c0719e5a5f875711b5fedf6)
       // A3.7.5.2 RE-PIN: App pin + migration count 61->62 + a3752 exclusion (was now: 3692440117ca7c82d7d3ebe4bad98a06f601c6e8d7dccd71fe09214b8544677c)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: e49985e42a77136fd31135bf778cd3d33e331665db3ec6c0a4db2fbe5ad2820a)
-      now: 'f372c5e61d2a31e60a851493bdaf775c1bac235a9652a0f0482e4104197c64bb',
+      // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: f372c5e61d2a31e60a851493bdaf775c1bac235a9652a0f0482e4104197c64bb)
+      now: 'b66f24c0d7759c7ea8a606bafb7ce559425f82cb561ce3cc636b85f0f9bc2df7',
     },
     // Split so the a3542 isolation guard (no literal reference to that layer outside it) keeps holding.
     ['src/features/social' + '-intelligence/integration/__tests__/a3544SocialIntegration.test.ts']: {
       was: 'e85d466ffe39ff2797ffc9505d44fa5a25261df955d38a465f0d54d9b12c8c08',
       // A3.7.5.2 RE-PIN: App pin only (was now: c1b5c3c207d802e2f84f9c0e6fbe53a95beac5624d93e6fecb0b4b661fbf2290)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: 59b9d73083311fd1a89f90c22ebb686ef12e16e1165d72f42d9a05c4997d5ae8)
-      now: 'ea5c21fc68b461f83411d912ac60a8251289c6627a2eb16655d74e68503cfb64',
+      // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: ea5c21fc68b461f83411d912ac60a8251289c6627a2eb16655d74e68503cfb64)
+      now: 'a60a0fe56f7168f3c762742a16a5a29096f7c6585f880bb6298fa850bbce2be1',
     },
     'src/features/publications/__tests__/a3733ChannelReview.test.ts': {
       was: 'd62c66187e16c6200e1327b5709def5e2fe781fd344e2202585560249b8759c9',
@@ -560,7 +568,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       was: 'b0125ea3973b824416fa517f29a6d5958d46d3cb77287d3c801d0cac18c3860b',
       // A3.7.5.2 RE-PIN: a3732 follows the a3731 exception update (was now: 721d76d3dd8ce07f178eaf70b3502db0df64f3f0b3393d1ba0ff96b5aa960ddb)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: a24601b7d0bafb7164a82e48999a5fadf582ab96c9b8f9c01747ecf3ede6a36e)
-      now: '0293149f5740a1a5560477807c59c7673078aa732efad7c94246b8d70321b878',
+      // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: 0293149f5740a1a5560477807c59c7673078aa732efad7c94246b8d70321b878)
+      now: '7cba086ed7216fc9094af968fcaf21c17e52490d0ae4a726a19adbbd30a16364',
     },
   };
   it('every A3.7.3.4 frozen file is byte-identical, except the enumerated authorized re-pins', () => {

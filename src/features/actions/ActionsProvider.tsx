@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBusiness } from '../business-memory/BusinessContext';
 import { loadSources } from '../reality-engine/repositories';
+import { loadGSCStats } from '../reality-engine/gscStatsRepository';
+import { gscUnavailableSnapshot, toGSCSnapshot } from './gscRules';
 import {
   trackRecommendationCompleted,
   trackRecommendationDismissed,
@@ -23,12 +25,23 @@ function fingerprint(updatedAt: string, sources: SourceSnapshot[]): string {
   return [updatedAt, ...sources.map((s) => `${s.sourceType}:${s.status}:${s.lastSyncAt ?? ''}`).sort()].join('|');
 }
 
+// Search Console is optional: when it cannot be read, the other sources still drive the actions.
+async function loadGSCSnapshot(businessId: string): Promise<SourceSnapshot | null> {
+  try {
+    return toGSCSnapshot(await loadGSCStats(businessId));
+  } catch {
+    return gscUnavailableSnapshot();
+  }
+}
+
 async function loadSourceSnapshots(businessId: string): Promise<SourceSnapshot[]> {
-  return (await loadSources(businessId)).map((s) => (
+  const [rows, gsc] = await Promise.all([loadSources(businessId), loadGSCSnapshot(businessId)]);
+  const snapshots: SourceSnapshot[] = rows.map((s) => (
     s.source_type === 'google_business'
       ? { sourceType: s.source_type, status: s.status, lastSyncAt: s.verified_at, metadata: s.verified_profile ?? {} }
       : { sourceType: s.source_type, status: s.status, lastSyncAt: s.last_sync_at, metadata: s.metadata ?? {} }
   ));
+  return gsc ? [...snapshots, gsc] : snapshots;
 }
 
 export default function ActionsProvider({ children }: { children: React.ReactNode }) {

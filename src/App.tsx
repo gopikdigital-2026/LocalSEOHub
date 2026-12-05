@@ -22,6 +22,7 @@ const WeeklySummaryPage = lazy(() => import('./features/business-memory/WeeklySu
 const SourceManagerPage = lazy(() => import('./features/reality-engine/SourceManager'));
 const FirstValueFlow = lazy(() => import('./features/first-value/FirstValueFlow'));
 const GBPCallbackPage = lazy(() => import('./features/reality-engine/GBPCallbackPage'));
+const GSCCallbackPage = lazy(() => import('./features/reality-engine/GSCCallbackPage'));
 const MetaCallbackPage = lazy(() => import('./features/meta-connection/MetaCallbackPage'));
 const BillingPage = lazy(() => import('./features/billing/BillingPage'));
 const ToolsPage = lazy(() => import('./features/tools/ToolsPage'));
@@ -225,6 +226,13 @@ export default function App({ initialRecoveryLink = null, initialLinkProblem = n
           <AppGuard>
             <Suspense fallback={SKELETON}>
               <GBPCallbackPage />
+            </Suspense>
+          </AppGuard>
+        } />
+        <Route path="/oauth/search-console/callback" element={
+          <AppGuard>
+            <Suspense fallback={SKELETON}>
+              <GSCCallbackPage />
             </Suspense>
           </AppGuard>
         } />

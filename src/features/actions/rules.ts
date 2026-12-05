@@ -2,6 +2,7 @@ import type { BusinessRecord } from '../business-memory/businessRecord';
 import type { GoalId } from '../business-memory/types';
 import type { WebsiteAnalysis } from '../reality-engine/types';
 import type { ActionCandidate, BusinessAction, SourceSnapshot } from './types';
+import { searchConsoleFindings } from './gscRules';
 
 export interface EvaluationContext {
   business: BusinessRecord;
@@ -517,4 +518,5 @@ export const ACTION_RULES: ActionRule[] = [
   connectGbp, fixSourceConnection, connectWebsite, completeBasics, addContact, addSchedule,
   completeServices, defineAudience, setPrimaryGoal, goalFocus, weeklyPost, recentPhotos,
   gbpProfileGaps, gbpFirstReviews, websiteFindings, faqAnswers, serviceDescription, followUps,
+  searchConsoleFindings,
 ];

@@ -298,8 +298,8 @@ describe('A3.7.5.2 — routing: internal isolated, customer routes unchanged', (
     expect(APP.slice(0, APP.indexOf('<InternalGuard>'))).not.toContain('/internal/');
   });
   it('keeps 35 route paths (37 route elements incl. two layout wrappers): A3.7.5.1 plus /semana (A3.7.6.3)', () => {
-    expect((APP.match(/path=/g) ?? []).length).toBe(35);
-    expect((APP.match(/<Route\s/g) ?? []).length).toBe(37);
+    expect((APP.match(/path=/g) ?? []).length).toBe(36); // GSC-03 RE-PIN: +1 /oauth/search-console/callback (was 35)
+    expect((APP.match(/<Route\s/g) ?? []).length).toBe(38); // GSC-03 RE-PIN: +1 /oauth/search-console/callback (was 37)
   });
 });
 

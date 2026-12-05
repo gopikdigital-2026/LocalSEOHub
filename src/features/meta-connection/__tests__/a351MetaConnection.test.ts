@@ -588,10 +588,10 @@ describe('A3.5.1 · P. GBP regression: frozen files', () => {
     'supabase/functions/gbp-reviews/index.ts': '3e72f0ada835dbd464abe5ab9cd9262881f3b4c1f7880efc04b81cfa76ef5432',
     'src/features/reality-engine/GBPCallbackPage.tsx': 'ec6e9ee8c6e66866b92580042a9e2b98e084d44c56403bee459ff10ef83a5d04',
     'src/features/reality-engine/gbpStatus.ts': '5db8b3c8f2b5bcfc68f9226c2c6642b23f8b5301290c55341d2651237a51e4e3',
-    'src/features/reality-engine/engine.ts': '0d1ac39b768bbe6a13e5699aa759c656a1a142f641208bd0615b53b1b381c7cb',
-    'src/features/reality-engine/SourceCard.tsx': 'c43d3efbd46bcd2081081c5a3e1c8a780430068cee564c31c46cbb4e352007ac',
-    'src/features/reality-engine/registry.ts': '2186e0b5e36fa20dde9b80e7e00580331b10d47fc4d7f5ecbde022370a611b8f',
-    'src/features/reality-engine/sourceStatus.ts': '592a6cb824a584fdd0824d59ea4d6ad0ba03fa385ec093d28f4258da8f556438',
+    'src/features/reality-engine/engine.ts': '678483b9a62887ab2ce7caf193cd5048e2ac0353271f9d97a2350652264316e6', // GSC-05 RE-PIN (was cbd8a4b0): adds syncGSC client call only. GSC-04 RE-PIN (was 9beaa4d3): adds listGSCProperties/selectGSCProperty client calls only. GSC-03 RE-PIN (was 0d1ac39b): Search Console OAuth (route, source card/registry/status, return capture)
+    'src/features/reality-engine/SourceCard.tsx': '246f8b1ccc6221146cf7a49f24a1cebab18a543559a73e2fe536254e0fb54ed9', // GSC-06 RE-PIN (was 186f9237): Search Console "Ver estadísticas" button only. GSC-05 RE-PIN (was c93cf56e): Search Console sync button, sync state and no-data note only. GSC-04 RE-PIN (was 87108dc8): Search Console select/change property buttons and awaiting-first-sync badge. GSC-03 RE-PIN (was c43d3efb): Search Console OAuth (route, source card/registry/status, return capture)
+    'src/features/reality-engine/registry.ts': 'f6925cc51fd1a4f30f793281364073f20d2ecd293b8e35b672733b40a7e0d220', // GSC-03 RE-PIN (was 2186e0b5): Search Console OAuth (route, source card/registry/status, return capture)
+    'src/features/reality-engine/sourceStatus.ts': 'b58984bf63093e32703d3ec2f524e88aa27cc06c541d1feba13afafaaf5b6ed8', // GSC-04 RE-PIN (was 5c224011): adds awaiting_sync status for Search Console only. GSC-03 RE-PIN (was 592a6cb8): Search Console OAuth (route, source card/registry/status, return capture)
   };
   for (const [file, hash] of Object.entries(FROZEN)) {
     it(`${file} is byte-identical`, () => expect(sha(file)).toBe(hash));
@@ -620,7 +620,7 @@ describe('A3.5.1 · Q. Pixel, consent and legal regression', () => {
     'src/features/consent/ConsentProvider.tsx': '8400cdb5595e0b7c16fd83870392baed025ea58c43fd30298dd4c66f6110e276',
     'src/features/consent/ConsentBanner.tsx': 'cdba49993e0b57651f32d32c649fd2947e7b2158f189219d7289f3f574e86e20',
     'src/features/conversion/MetaPixelTracker.tsx': '3eaa425c5675920d0e174afad65a7e86be7c93617a18d24319572434e716667b',
-    'src/main.tsx': '29616ccff5de6172aaf8a733d33979d9f7f7530e4710700c3c9bac58f3acbbd6',
+    'src/main.tsx': 'ce8e900f4c05a164f502284640e5e00aa6109d5330a2cb83ecbcccce9259cab0', // GSC-03 RE-PIN (was 29616ccf): Search Console OAuth (route, source card/registry/status, return capture)
     'index.html': '3685d485eca934fccb55486cd9a8470404078813d22cb8552a73d963aef5b649',
     'src/features/legal/PrivacyPolicyPage.tsx': 'b44eabfaf318c5ee00452bfc8fc874ea843c2af5bfbcc8dd60089aaf03783961',
     'src/features/legal/DataDeletionPage.tsx': '2ec986ce36728496da3afb29ed05ed3a32dddd35277cb8b7e8fa378e528361ef',

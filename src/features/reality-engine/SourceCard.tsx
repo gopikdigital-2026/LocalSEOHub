@@ -1,8 +1,9 @@
-import { MapPin, Globe, Star, Search, BarChart2, PenLine, RefreshCw, Unlink, AlertCircle, CheckCircle2, Loader2, ExternalLink, Wifi, WifiOff, Info } from 'lucide-react';
+import { MapPin, Globe, Star, Search, BarChart2, PenLine, RefreshCw, Unlink, AlertCircle, CheckCircle2, Loader2, ExternalLink, Wifi, WifiOff, Info, ListChecks, ArrowLeftRight, LineChart } from 'lucide-react';
 import type { ConnectedSource, SourceRegistryEntry } from './types';
 import { formatRelativeTime } from './engine';
 import { STATUS_LABELS, type SourceDisplayStatus } from './sourceStatus';
 import { gbpErrorMessage } from './gbpStatus';
+import { GSC_AUTHORIZED_MESSAGE, GSC_SYNC_COPY, type GSCSyncRun, gscErrorMessage, gscPropertyName, isGSCSyncRunning } from './gscStatus';
 
 type Lang = 'es' | 'en';
 
@@ -38,6 +39,10 @@ const COPY = {
     dependsPermissions: 'Google no ha permitido leer las reseñas en la última sincronización. Tu ficha sigue conectada; no mostramos un número de reseñas sin una respuesta válida de Google.',
     dependsError: 'No pudimos leer las reseñas de Google en la última sincronización. Tu ficha sigue conectada; lo intentaremos de nuevo en la próxima sincronización.',
     reviewCount: (n: number) => `${n} reseñas en tu ficha de Google`,
+    selectProperty: 'Seleccionar propiedad',
+    changeProperty: 'Cambiar propiedad',
+    viewStats: 'Ver estadísticas',
+    property: 'Propiedad',
   },
   en: {
     statusTitle: 'Data status',
@@ -61,6 +66,10 @@ const COPY = {
     dependsPermissions: 'Google did not allow reading reviews during the last sync. Your listing is still connected; we show no review count without a valid Google response.',
     dependsError: 'We could not read your Google reviews during the last sync. Your listing is still connected; we will try again on the next sync.',
     reviewCount: (n: number) => `${n} reviews on your Google listing`,
+    selectProperty: 'Select property',
+    changeProperty: 'Change property',
+    viewStats: 'View statistics',
+    property: 'Property',
   },
 };
 
@@ -102,6 +111,8 @@ const BADGE_STYLES: Record<SourceDisplayStatus, string> = {
   pending: 'bg-v2-neutral-100 text-v2-text-tertiary',
   in_progress: 'bg-blue-50 text-blue-700',
   selecting: 'bg-blue-50 text-blue-700',
+  authorized: 'bg-blue-50 text-blue-700',
+  awaiting_sync: 'bg-v2-success-50 text-v2-success-700',
   syncing: 'bg-blue-50 text-blue-700',
   expired: 'bg-v2-warning-50 text-v2-warning-700',
   permissions: 'bg-v2-warning-50 text-v2-warning-700',
@@ -122,7 +133,7 @@ const primaryBtn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-v2-lg text-v2-
 const secondaryBtn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-v2-lg text-v2-xs font-semibold border border-v2-border text-v2-text-secondary hover:bg-v2-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors';
 const errorBtn = 'flex items-center gap-1.5 px-3 py-1.5 rounded-v2-lg text-v2-xs font-semibold bg-v2-error-50 text-v2-error-600 hover:bg-v2-error-100 disabled:opacity-50 transition-colors';
 
-export function SourceCard({ entry, source, status, busy, lang, onConnect, onDisconnect }: {
+export function SourceCard({ entry, source, status, busy, lang, onConnect, onDisconnect, onSelectProperty, gscRun = null, onSync, onViewStats }: {
   entry: SourceRegistryEntry;
   source: ConnectedSource | undefined;
   status: SourceDisplayStatus;
@@ -130,6 +141,10 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
   lang: Lang;
   onConnect: () => void;
   onDisconnect: (s: ConnectedSource) => void;
+  onSelectProperty?: () => void;
+  gscRun?: GSCSyncRun | null;
+  onSync?: () => void;
+  onViewStats?: () => void;
 }) {
   const t = COPY[lang];
   const IconComp = ICON_MAP[entry.icon] ?? Globe;
@@ -137,16 +152,24 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
   const positive = status === 'verified' || status === 'analyzed' || status === 'declared';
   const negative = status === 'error';
   const isGBP = entry.id === 'google_business';
+  const isGSC = entry.id === 'search_console';
   const gbpNeedsRetry = isGBP && (status === 'error' || status === 'permissions' || status === 'expired');
   const errorText = !source?.last_error
     ? null
     : isGBP
       ? (gbpNeedsRetry || status === 'pending' ? gbpErrorMessage(source.last_error, lang) : null)
-      : status === 'error' && !dependent ? source.last_error : null;
+      : isGSC
+        ? (status === 'pending' || status === 'expired' || status === 'error' || status === 'authorized' ? gscErrorMessage(source.last_error, lang) : null)
+        : status === 'error' && !dependent ? source.last_error : null;
   const reviewCount = dependent && status === 'verified' && typeof source?.metadata.reviewCount === 'number'
     ? source.metadata.reviewCount
     : null;
   const spinner = busy ? <Loader2 size={13} className="animate-spin" /> : null;
+  const gscLinked = isGSC && !!source?.external_account_id
+    && (status === 'awaiting_sync' || status === 'verified' || status === 'error');
+  const gscSyncing = gscLinked && (busy || isGSCSyncRunning(gscRun));
+  const gscReauth = gscLinked && status === 'error' && source?.last_error === 'GSC_REAUTH_REQUIRED';
+  const syncCopy = GSC_SYNC_COPY[lang];
 
   let action: React.ReactNode = null;
   if (status === 'coming_soon') {
@@ -165,6 +188,39 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
         </p>
       );
     }
+  } else if (isGSC && status === 'authorized') {
+    action = (
+      <div className="flex flex-col items-start gap-3">
+        <p className="flex items-start gap-1.5 text-[11px] text-v2-text-secondary">
+          <CheckCircle2 size={12} className="mt-0.5 shrink-0 text-v2-success-600" />
+          {GSC_AUTHORIZED_MESSAGE[lang]}
+        </p>
+        {onSelectProperty && (
+          <button onClick={onSelectProperty} disabled={busy} className={primaryBtn}>{spinner ?? <ListChecks size={13} />}{t.selectProperty}</button>
+        )}
+      </div>
+    );
+  } else if (gscLinked) {
+    action = (
+      <div className="flex flex-wrap items-center gap-2">
+        {onViewStats && (
+          <button onClick={onViewStats} className={primaryBtn}><LineChart size={13} />{t.viewStats}</button>
+        )}
+        {gscReauth ? (
+          <button onClick={onConnect} disabled={busy} className={primaryBtn}>{spinner ?? <RefreshCw size={13} />}{t.retryConnection}</button>
+        ) : onSync && (
+          <button onClick={onSync} disabled={gscSyncing} className={status === 'verified' || onViewStats ? secondaryBtn : primaryBtn}>
+            {gscSyncing ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+            {gscSyncing ? syncCopy.syncing : syncCopy.syncNow}
+          </button>
+        )}
+        {onSelectProperty && (
+          <button onClick={onSelectProperty} disabled={gscSyncing} className={secondaryBtn}><ArrowLeftRight size={13} />{t.changeProperty}</button>
+        )}
+      </div>
+    );
+  } else if (isGSC && (status === 'expired' || status === 'in_progress')) {
+    action = <button onClick={onConnect} disabled={busy} className={status === 'expired' ? primaryBtn : secondaryBtn}>{spinner ?? <RefreshCw size={13} />}{t.retryConnection}</button>;
   } else if (gbpNeedsRetry) {
     action = <button onClick={onConnect} disabled={busy} className={status === 'error' ? errorBtn : primaryBtn}>{spinner ?? <RefreshCw size={13} />}{t.retryConnection}</button>;
   } else if (isGBP && (status === 'in_progress' || status === 'selecting' || status === 'syncing')) {
@@ -220,6 +276,28 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
         </div>
       )}
 
+      {gscLinked && source?.external_account_id && (
+        <p className="text-[11px] text-v2-text-secondary mb-3 flex items-center gap-1.5 min-w-0">
+          <Search size={11} className="shrink-0" />
+          <span className="shrink-0">{t.property}:</span>
+          <span className="font-medium text-v2-text-primary truncate" title={source.external_account_id}>{gscPropertyName(source.external_account_id)}</span>
+        </p>
+      )}
+
+      {gscLinked && !gscSyncing && gscRun?.status === 'no_data' && status === 'verified' && (
+        <div className="flex items-start gap-2 mb-3 p-2.5 rounded-v2-lg bg-blue-50">
+          <Info size={13} className="mt-0.5 shrink-0 text-blue-600" />
+          <p className="text-[11px] leading-relaxed text-blue-700">{syncCopy.noData}</p>
+        </div>
+      )}
+
+      {gscLinked && !gscSyncing && gscRun?.status === 'succeeded' && status === 'verified' && (
+        <p className="text-[11px] text-v2-text-secondary mb-3 flex items-center gap-1.5">
+          <CheckCircle2 size={11} className="shrink-0 text-v2-success-600" />
+          {syncCopy.synced(gscRun.dailyRows)}
+        </p>
+      )}
+
       {isGBP && status === 'selecting' && (
         <p className="text-[11px] text-v2-text-secondary mb-3">{t.selectingHint}</p>
       )}
@@ -231,7 +309,7 @@ export function SourceCard({ entry, source, status, busy, lang, onConnect, onDis
         </p>
       )}
 
-      {positive && source?.last_sync_at && (
+      {(positive || gscLinked) && source?.last_sync_at && (
         <p className="text-[11px] text-v2-text-tertiary mb-3 flex items-center gap-1.5">
           <RefreshCw size={11} />
           {t.lastSync}: {formatRelativeTime(source.last_sync_at)}

@@ -36,10 +36,10 @@ export const SOURCE_REGISTRY: SourceRegistryEntry[] = [
     id: 'search_console',
     name: 'Google Search Console',
     nameEn: 'Google Search Console',
-    description: 'Permitirá analizar búsquedas, impresiones y posiciones. Todavía no está disponible.',
-    descriptionEn: 'Will let us analyse searches, impressions and rankings. Not available yet.',
+    description: 'Autoriza el acceso de solo lectura a Search Console. La elección de propiedad y las métricas llegarán en el siguiente paso.',
+    descriptionEn: 'Authorise read-only access to Search Console. Property selection and metrics come in the next step.',
     icon: 'search',
-    comingSoon: true,
+    comingSoon: false,
     requiresOAuth: true,
   },
   {

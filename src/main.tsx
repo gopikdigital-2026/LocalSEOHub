@@ -5,6 +5,7 @@ import { I18nProvider } from './lib/i18n';
 import App from './App.tsx';
 import { captureRecoveryLink } from './features/password-reset/recovery';
 import { captureVerificationLinkProblem } from './features/email-verification/verification';
+import { captureGSCOAuthReturn } from './features/reality-engine/gscOAuthReturn';
 import { BusinessProvider } from './features/business-memory/BusinessContext';
 import ActionsProvider from './features/actions/ActionsProvider';
 import BillingProvider from './features/billing/BillingProvider';
@@ -37,6 +38,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 // Read before the Supabase client strips the recovery tokens from the URL.
 const initialRecoveryLink = captureRecoveryLink(window.location.href);
 const initialLinkProblem = captureVerificationLinkProblem(window.location.href);
+captureGSCOAuthReturn();
 
 // Optional trackers load only for a stored, current-version acceptance; otherwise nothing is requested.
 if (hasAdvertisingConsent()) applyTrackingConsent(true);

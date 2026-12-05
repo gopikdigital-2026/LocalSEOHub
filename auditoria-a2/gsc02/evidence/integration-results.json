@@ -1,0 +1,750 @@
+{
+  "harness": "auditoria-a2/gsc02/harness/integration.mjs",
+  "engine": "PGlite (in-memory PostgreSQL 19.0), disposable, NOT production",
+  "migrations": {
+    "20261201120000_gsc02_search_console_server_owned_state.sql": "00969ad5a6f84cb80c58fcae2853cdf75c4f1a613d12848680757980368389df",
+    "20261201120100_gsc02_search_console_metrics.sql": "d1a6d82ae8851f1807b972070fb3c4c86f035e02921b96c19949a511a1568ac1",
+    "20261201120200_gsc02_search_console_credentials.sql": "ed95f184fe64e506471f43c9072cd6f0298b4f6f9a907198cafdebf600be92c9"
+  },
+  "rollbacks": {
+    "ROLLBACK_3_gsc02_search_console_credentials.sql": "9142d97418b76c727063045bbe20a7b6c73cdfc3f97d2ffd3c08d0989e3d6ea7",
+    "ROLLBACK_2_gsc02_search_console_metrics.sql": "378b1851d712b2ee20f3101e5bf281adc27a3bc1e760497415e59da369454b97",
+    "ROLLBACK_1_gsc02_search_console_server_owned_state.sql": "87c79e1dd7272cacc8832d4efc1023bbf4af1c90c731a7ab12267fd9eeb501c9"
+  },
+  "total": 122,
+  "passed": 122,
+  "results": [
+    {
+      "id": "B01",
+      "name": "replica built (repository migrations + GBP fix03b)",
+      "ok": true,
+      "detail": "62 repo migrations"
+    },
+    {
+      "id": "C01",
+      "name": "migrations apply cleanly in order",
+      "ok": true,
+      "detail": "20261201120000_gsc02_search_console_server_owned_state.sql, 20261201120100_gsc02_search_console_metrics.sql, 20261201120200_gsc02_search_console_credentials.sql"
+    },
+    {
+      "id": "C02",
+      "name": "migrations are re-runnable (idempotent)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "C03",
+      "name": "no pre-existing function, grant, policy, trigger or constraint changed (GBP, Reviews, Meta, Stripe...)",
+      "ok": true,
+      "detail": "3693 objects identical"
+    },
+    {
+      "id": "S01",
+      "name": "all 14 new functions exist with search_path pinned to empty",
+      "ok": true,
+      "detail": "14 found"
+    },
+    {
+      "id": "S02",
+      "name": "no new function is executable by anon or authenticated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S03",
+      "name": "the 9 server operations are SECURITY DEFINER and executable by service_role",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S04",
+      "name": "RLS enabled on the 4 new tables",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S05",
+      "name": "exactly one SELECT-only policy per table, scoped to authenticated",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S06",
+      "name": "no write privilege on new tables for anon, authenticated or service_role",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "S07",
+      "name": "anon has no SELECT; authenticated and service_role have SELECT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P01",
+      "name": "browser cannot create a search_console row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P02",
+      "name": "anon cannot create a search_console row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P03",
+      "name": "server (service_role) can create the connecting attempt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P04",
+      "name": "browser cannot mark its own search_console row connected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P05",
+      "name": "browser cannot edit metadata/last_error of a search_console row",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P06",
+      "name": "browser cannot insert a search_console sync event",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P07",
+      "name": "browser cannot disguise a search_console sync event as another source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P08",
+      "name": "browser cannot edit a search_console row through a SECURITY DEFINER function",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "P09",
+      "name": "browser cannot insert a search_console sync event through a SECURITY DEFINER function",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X01",
+      "name": "website source still saved from the browser (insert + update)",
+      "ok": true,
+      "detail": "null/null"
+    },
+    {
+      "id": "X02",
+      "name": "website sync events still recorded from the browser",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "X03",
+      "name": "GBP guard unchanged (same code and message)",
+      "ok": true,
+      "detail": "42501 google_business connection state is server-owned"
+    },
+    {
+      "id": "X04",
+      "name": "GBP rows remain writable by the server",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D101",
+      "name": "another user cannot insert a sync event on a Search Console source they cannot see (any declared type)",
+      "ok": true,
+      "detail": "42501,42501,42501,42501,42501"
+    },
+    {
+      "id": "D102",
+      "name": "a browser-callable SECURITY DEFINER function cannot write a cross-tenant Search Console event either",
+      "ok": true,
+      "detail": "42501"
+    },
+    {
+      "id": "D103",
+      "name": "server writes of Search Console events must match the source owner and type (23514)",
+      "ok": true,
+      "detail": "23514,23514,23514,23514,23514"
+    },
+    {
+      "id": "D104",
+      "name": "a coherent server Search Console event is accepted; GBP server events and own website events still work",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D105",
+      "name": "unauthorized changes to a Search Console event are refused (browser 42501, incoherent server change 23514)",
+      "ok": true,
+      "detail": "42501,42501,23514,23514,23514"
+    },
+    {
+      "id": "D106",
+      "name": "user B cannot read user A's Search Console events",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I01",
+      "name": "server cannot mark connected without credentials/property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I02",
+      "name": "plain-text tokens are refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I03",
+      "name": "unknown status refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I05",
+      "name": "Vault reference that is not vault:<uuid> is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "I04",
+      "name": "connecting row cannot hold a verified badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K01",
+      "name": "store with wrong state -> SUPERSEDED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K02",
+      "name": "store for another user -> SUPERSEDED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K03",
+      "name": "store with expiry > 24h -> INVALID_INPUT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K04",
+      "name": "store without refresh token -> INVALID_INPUT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K05",
+      "name": "valid store -> COMPLETED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K06",
+      "name": "tokens stored as Vault references, state hash consumed, phase select_property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K07",
+      "name": "same state cannot be used twice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K08",
+      "name": "Vault secrets labelled as Search Console credentials",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K09",
+      "name": "server reads the stored tokens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K10",
+      "name": "GBP reader cannot read Search Console tokens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K11",
+      "name": "Search Console reader cannot read GBP tokens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K12",
+      "name": "refresh with stale expected pair rejected (compare-and-swap)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K13",
+      "name": "refresh with exact pair accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K14",
+      "name": "replaced access secret forgotten (no Vault growth)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K15",
+      "name": "refresh never touches GBP rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "K16",
+      "name": "store on an attempt older than 15 min -> EXPIRED and disconnected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R01",
+      "name": "invalid site URL rejected without partial writes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R02",
+      "name": "property list stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R03",
+      "name": "repeated property sync is idempotent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R04",
+      "name": "unverified property cannot be selected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R05",
+      "name": "another user cannot select on this source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R06",
+      "name": "owner selection connects the source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "R07",
+      "name": "a property cannot be attached to another tenant's business",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M01",
+      "name": "sync run opened",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M02",
+      "name": "second concurrent run refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M03",
+      "name": "empty result recorded as NO_DATA (not success with fake zeros, not error)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M04",
+      "name": "no-data sync still verifies access to the property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "V01",
+      "name": "verified_at in the future is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "V02",
+      "name": "verified_profile must be a JSON object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "V03",
+      "name": "verified_profile without verified_at is refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "V04",
+      "name": "switching property without a fresh verification clears the verified badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "V05",
+      "name": "restoring the selected property keeps the source connected but unverified until the next sync",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M05",
+      "name": "successful sync stores daily metrics, including a zero day",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M06",
+      "name": "repeated sync of the same range replaces it exactly (no duplicates, no leftovers)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M07",
+      "name": "failure recorded without touching previous data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M08",
+      "name": "failed sync shows error state with a short code",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M09",
+      "name": "raw error bodies are never stored",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M10",
+      "name": "clicks > impressions rejected as INVALID_PAYLOAD, previous data intact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M11",
+      "name": "date outside the run range rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M12",
+      "name": "duplicate dates in one payload rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M13",
+      "name": "a finished run cannot be finished again",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M14",
+      "name": "succeeded with empty arrays is stored as NO_DATA",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M15",
+      "name": "stale run (>15 min) closed so a new run can start",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M16",
+      "name": "late result of a stale run cannot write",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "F01",
+      "name": "run older than 15 min still marked running cannot finish or write (closed as STALE_RUN)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "F02",
+      "name": "after a stale run the next run starts and finishes normally (concurrency guard intact)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "F03",
+      "name": "a slow run under 15 min still finishes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M17",
+      "name": "invalid ranges refused",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M18",
+      "name": "empty (no data) result keeps previous metrics and top items of the range",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M19",
+      "name": "wrongly typed or malformed rows (NaN, numbers as text, date keywords, missing fields) refused, previous data intact",
+      "ok": true,
+      "detail": "INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD"
+    },
+    {
+      "id": "M20",
+      "name": "a payload mixing valid days with one out-of-range day is refused before any write",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M21",
+      "name": "partial result with daily rows and top = [] keeps previous top items (daily replaced)",
+      "ok": true,
+      "detail": "SUCCEEDED top 2->2"
+    },
+    {
+      "id": "M22",
+      "name": "partial result with daily = [] and top rows keeps previous daily metrics (top replaced)",
+      "ok": true,
+      "detail": "SUCCEEDED daily 1->1"
+    },
+    {
+      "id": "M23",
+      "name": "complete result (both lists non-empty) still replaces the whole range exactly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "M24",
+      "name": "numbers outside bigint / numeric(7,6) / numeric(8,3) / smallint and impossible dates give INVALID_PAYLOAD, no error, no partial write",
+      "ok": true,
+      "detail": "INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD,INVALID_PAYLOAD"
+    },
+    {
+      "id": "D201",
+      "name": "A -> B -> A: the run started for A is closed on the switch and its late result cannot write",
+      "ok": true,
+      "detail": "SELECTED/SELECTED/PROPERTY_CHANGED/SUPERSEDED"
+    },
+    {
+      "id": "D202",
+      "name": "a late result from a run of the previous property (B) cannot write after switching back to A",
+      "ok": true,
+      "detail": "STARTED/SUPERSEDED"
+    },
+    {
+      "id": "D203",
+      "name": "re-selecting the property already selected does not close the open run, which still finishes normally",
+      "ok": true,
+      "detail": "SELECTED/running/SUCCEEDED"
+    },
+    {
+      "id": "D204",
+      "name": "history kept: every run recorded once, superseded ones closed with no rows counted, none left running",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "D205",
+      "name": "select locks source, then property, then closes runs (source first, same as begin / finish / disconnect)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "F04",
+      "name": "finish locks the source before the run (same order as begin / select / disconnect: no deadlock)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T01",
+      "name": "user A only sees A's business data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T02",
+      "name": "user B only sees B's data even for the same Google property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T03",
+      "name": "anon cannot read any Search Console table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T04",
+      "name": "a forged JWT subject with no business sees nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T05",
+      "name": "browser cannot write metrics directly",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T06",
+      "name": "server code cannot bypass validation with direct writes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T07",
+      "name": "browser cannot call server operations",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "T08",
+      "name": "user B cannot delete user A's connection",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G01",
+      "name": "Google error / partial list (complete flag missing or false) changes nothing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G02",
+      "name": "legacy bare array, null or malformed payload refused without changes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L01",
+      "name": "losing access to the selected property returns to \"choose a property\", no stale verified badge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L02",
+      "name": "confirmed access loss keeps history: property marked lost (unselectable, unverified), metrics retained",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G03",
+      "name": "valid empty Google response: SYNCED, every property marked lost, no row or metric deleted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G04",
+      "name": "access regained: property eligible again with its history, selection reconnects",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "G05",
+      "name": "property sync on one tenant never touches another tenant's copy of the same property",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L03",
+      "name": "storage invariants hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L08",
+      "name": "invariant audit detects non-strict refs, missing Vault secrets, verified badge out of state, connected without property; tokens on a disconnected row are refused outright",
+      "ok": true,
+      "detail": "1,1,1,1,1,1 / 23514"
+    },
+    {
+      "id": "L09",
+      "name": "invariant audit never decrypts or returns token contents",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L04",
+      "name": "clear disconnects the source",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L05",
+      "name": "disconnect forgets Vault secrets, clears verified badge and purges metrics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L06",
+      "name": "clear never touches GBP rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L10",
+      "name": "after disconnect: no runs/metrics/top items left for that source, user A data untouched, invariants hold",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "L07",
+      "name": "owner can still remove their connection; everything linked goes with it",
+      "ok": true,
+      "detail": "null"
+    },
+    {
+      "id": "RB1",
+      "name": "rollbacks remove every GSC-02 object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RB2",
+      "name": "after rollback the database is identical to before GSC-02",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RB3",
+      "name": "migrations re-apply cleanly after rollback",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

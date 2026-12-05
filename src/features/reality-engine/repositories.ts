@@ -1,6 +1,7 @@
 import { supabase } from '../../lib/supabase';
 import type { ConnectedSource, SyncEvent, SyncEventType, SourceType } from './types';
 import { isStaleGBPAttempt } from './gbpStatus';
+import type { GSCSyncRun } from './gscStatus';
 
 // ─── Load all sources for current user ──────────────────────────────────────
 
@@ -32,6 +33,37 @@ export async function loadSources(businessId: string): Promise<ConnectedSource[]
   });
   if (error || data?.recovered !== true) return sources;
   return fetchSources(businessId);
+}
+
+// ─── Latest Search Console sync of the selected property (read-only, owner rows via RLS) ───
+
+const GSC_RUN_STATUSES: GSCSyncRun['status'][] = ['running', 'succeeded', 'no_data', 'failed'];
+
+export async function loadLatestGSCRun(businessId: string): Promise<GSCSyncRun | null> {
+  const { data: prop, error: propError } = await supabase
+    .from('gsc_properties')
+    .select('id')
+    .eq('business_id', businessId)
+    .eq('is_selected', true)
+    .maybeSingle();
+  if (propError) throw new Error(propError.message);
+  if (!prop) return null;
+
+  const { data, error } = await supabase
+    .from('gsc_sync_runs')
+    .select('status, error_code, started_at, daily_rows')
+    .eq('property_id', prop.id)
+    .order('started_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data || !GSC_RUN_STATUSES.includes(data.status) || typeof data.started_at !== 'string') return null;
+  return {
+    status: data.status,
+    errorCode: typeof data.error_code === 'string' ? data.error_code : null,
+    startedAt: data.started_at,
+    dailyRows: typeof data.daily_rows === 'number' ? data.daily_rows : 0,
+  };
 }
 
 // ─── Upsert a source ────────────────────────────────────────────────────────

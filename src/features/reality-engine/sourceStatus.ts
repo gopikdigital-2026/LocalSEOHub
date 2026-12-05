@@ -1,5 +1,6 @@
 import type { ConnectedSource, SourceRegistryEntry } from './types';
 import { gbpPhase, isStaleGBPAttempt } from './gbpStatus';
+import { isGSCAuthorized, isGSCAwaitingFirstSync, isStaleGSCAttempt } from './gscStatus';
 
 export type SourceDisplayStatus =
   | 'verified'
@@ -8,6 +9,8 @@ export type SourceDisplayStatus =
   | 'pending'
   | 'in_progress'
   | 'selecting'
+  | 'authorized'
+  | 'awaiting_sync'
   | 'syncing'
   | 'expired'
   | 'permissions'
@@ -25,6 +28,8 @@ export const STATUS_LABELS: Record<Lang, Record<SourceDisplayStatus, string>> = 
     pending: 'Pendiente de conexión',
     in_progress: 'Conectando…',
     selecting: 'Elige tu ficha',
+    authorized: 'Autorizada',
+    awaiting_sync: 'Conectada — Pendiente de primera sincronización',
     syncing: 'Sincronizando…',
     expired: 'Intento caducado',
     permissions: 'Faltan permisos',
@@ -39,6 +44,8 @@ export const STATUS_LABELS: Record<Lang, Record<SourceDisplayStatus, string>> = 
     pending: 'Not connected yet',
     in_progress: 'Connecting…',
     selecting: 'Choose your listing',
+    authorized: 'Authorised',
+    awaiting_sync: 'Connected — Awaiting first sync',
     syncing: 'Syncing…',
     expired: 'Attempt expired',
     permissions: 'Permissions missing',
@@ -83,6 +90,13 @@ export function sourceDisplayStatus(
     if (phase === 'select_location') return 'selecting';
     if (phase === 'syncing') return 'syncing';
     if (source.status === 'disconnected' && source.last_error === 'ATTEMPT_EXPIRED') return 'expired';
+  }
+
+  if (entry.id === 'search_console' && source) {
+    if (isGSCAuthorized(source)) return 'authorized';
+    if (isGSCAwaitingFirstSync(source)) return 'awaiting_sync';
+    if (isStaleGSCAttempt(source, now)) return 'expired';
+    if (source.status === 'disconnected' && (source.last_error === 'ATTEMPT_EXPIRED' || source.last_error === 'OAUTH_EXPIRED')) return 'expired';
   }
 
   switch (source?.status) {

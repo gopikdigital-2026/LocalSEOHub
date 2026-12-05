@@ -104,7 +104,7 @@ describe('FIX 06.1 · source states shown in /fuentes', () => {
     expect(sourceDisplayStatus(entry('website'), row('website', 'connected'), undefined)).toBe('analyzed');
     expect(sourceDisplayStatus(entry('website'), row('website', 'syncing'), undefined)).toBe('in_progress');
     expect(sourceDisplayStatus(entry('manual'), row('manual', 'connected'), undefined)).toBe('declared');
-    expect(sourceDisplayStatus(entry('search_console'), undefined, undefined)).toBe('coming_soon');
+    expect(sourceDisplayStatus(entry('analytics'), undefined, undefined)).toBe('coming_soon');
     expect(isActive('declared')).toBe(true);
     expect(isActive('unavailable')).toBe(false);
     expect(isActive('error')).toBe(false);

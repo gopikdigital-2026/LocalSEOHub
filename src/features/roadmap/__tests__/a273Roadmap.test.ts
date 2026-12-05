@@ -63,13 +63,13 @@ const FROZEN: Record<string, string> = {
   'src/features/today-intelligence/TodayPriorities.tsx': 'c7e6555cc8bbbc516c92948a9ea6e0c6b7e862321fd5aff8c2fda7cfce7074ef',
   'src/app-v2/routes/TodayPage.tsx': '78cdf392ae270d805046632ecb5e0b4872134d8a6ff5f24bd91b0f0a9e8129da', // AUTHORIZED A3.5.4.4.1 TODAYPAGE INTEGRATION RE-PIN
   'src/features/dashboard/TodaysMissions.tsx': '22684ca84042aa83ef018bb7855e4493a6338eb2cc880359b5a10c011a91b79d',
-  'src/features/actions/engine.ts': '2fa3eb2913328eb1a8e859f2e5db95d1e8158bd6cce135b277d3dc86284d3896',
-  'src/features/actions/rules.ts': 'd32c4bb98a2819f7b09baabd692e97ef1ed878c8559f5d35a626cacd9b40654f',
+  'src/features/actions/engine.ts': '01d61e6d75bfc56bb75c5247dde4924c6f31a24ec0b5d84f74ce07ebc341e10a', // GSC-07-FIX01 RE-PIN (was 549546e3a238a92d): lapsed GSC findings auto-dismissed; GSC-07 RE-PIN (was 2fa3eb2913328eb1)
+  'src/features/actions/rules.ts': 'f6593341e3de16d486d845b1fa8ff8649fa96fd642ca5af8549e956a1ce2c854', // GSC-07 RE-PIN (was d32c4bb98a2819f7)
   'src/features/actions/repository.ts': '0aff1a5a1c9fa7386d997443e816b3b16a77ac4530d96d1d3e8ec722691ee584',
-  'src/features/actions/ActionsProvider.tsx': '7e929e087f22fc931f4fee240ca18688d1a9f9d6f32d806a672467313cc62cf6', // AUTHORIZED A3.7.6.7 READ-ONLY RECONCILIATION RE-PIN
+  'src/features/actions/ActionsProvider.tsx': '73e5e6dec141b97bd05b8f2726b523fa432c4fa930ff81bf4bda47fbd82bff56', // GSC-07 RE-PIN (was 7e929e087f22fc93)
   'src/features/actions/types.ts': '660b06d7f51fe4334fff6f5408fc8a2843720b0fbcb1e254fa41a1082b68c068',
   'src/features/actions/ActionsContext.ts': 'f8cb0cb5b77f4f3eb0332a83422d93e95b4f8b71a00ae405875985d51e6db1a7',
-  'src/App.tsx': '4466949b9560d932f092b0de91116b1240c8ffc87c4fce13496a9d571c467f3c', // A3.7.6.3 RE-PIN (was f0c81e90): /semana route + /plan redirect. Earlier: A3.7.5.2 RE-PIN (was ef7f7cdc): InternalGuard wraps the hidden internal layout route; diff = 1 import + 1 wrapped Route element. A3.7.4.3 GATE A RE-PIN (was 81b0de7c): read-only Instagram harness panel on the same hidden route. A3.7.4.2 HARNESS RE-PIN (was 7902658f): Facebook single-photo harness panel on the same hidden /internal/publications-validation route
+  'src/App.tsx': '71f33e7693c5191564c6d6aeceb4811370e12ebac200f2ae3e0d71badbebc3a5', // GSC-03 RE-PIN (was 4466949b): /oauth/search-console/callback + Search Console source. A3.7.6.3 RE-PIN (was f0c81e90): /semana route + /plan redirect. Earlier: A3.7.5.2 RE-PIN (was ef7f7cdc): InternalGuard wraps the hidden internal layout route; diff = 1 import + 1 wrapped Route element. A3.7.4.3 GATE A RE-PIN (was 81b0de7c): read-only Instagram harness panel on the same hidden route. A3.7.4.2 HARNESS RE-PIN (was 7902658f): Facebook single-photo harness panel on the same hidden /internal/publications-validation route
 };
 const frozen = (p: string) => expect(sha(p), p).toBe(FROZEN[p]);
 
@@ -360,7 +360,7 @@ describe('A2.7.3 · Platform regression', () => {
   });
   it('113. no new route (A3.4.2 adds only /herramientas/resenas; A3.5.1A adds 3 public legal routes; A3.5.1 adds /oauth/meta/callback) and every CTA is real', () => {
     frozen('src/App.tsx');
-    expect((app.match(/<Route path=/g) ?? []).length).toBe(35); /* A3.7.2.1A HARNESS RE-PIN: temporary hidden /internal/publications-validation; A3.7.6.3 RE-PIN: /semana */
+    expect((app.match(/<Route path=/g) ?? []).length).toBe(36); /* GSC-03 RE-PIN: +1 /oauth/search-console/callback (was 35).  A3.7.2.1A HARNESS RE-PIN: temporary hidden /internal/publications-validation; A3.7.6.3 RE-PIN: /semana */
     for (const r of ACTION_DESTINATIONS) expect(routeExists(r)).toBe(true);
     for (const p of PROFILES) for (const g of SNAPSHOTS) for (const i of road(p, g)) {
       expect(routeExists(i.destination), i.destination).toBe(true);

@@ -2,9 +2,12 @@ import { useState, useEffect, useCallback } from 'react';
 import { MapPin, Globe, Unlink, AlertCircle, CheckCircle2, Loader2, Clock, ChevronDown, ChevronUp, X } from 'lucide-react';
 import type { ConnectedSource, SyncEvent, SourceType, ManualEntryData } from './types';
 import { SOURCE_REGISTRY, getSourceEntry } from './registry';
-import { loadSources, loadSyncEvents } from './repositories';
-import { connectWebsite, saveManualEntry, disconnectSource, startGBPConnection, formatRelativeTime } from './engine';
+import { loadLatestGSCRun, loadSources, loadSyncEvents } from './repositories';
+import { connectWebsite, saveManualEntry, disconnectSource, startGBPConnection, startGSCConnection, syncGSC, formatRelativeTime } from './engine';
+import { type GSCSyncRun, gscErrorMessage, isGSCSyncRunning } from './gscStatus';
 import { DataStatusBanner, SourceCard } from './SourceCard';
+import { GSCPropertySelectModal } from './GSCPropertySelectModal';
+import { GSCStatsModal } from './GSCStatsModal';
 import { isActive, sourceDisplayStatus } from './sourceStatus';
 import type { GBPStartResult } from './engine';
 import { useBusiness } from '../business-memory/BusinessContext';
@@ -20,6 +23,7 @@ export default function SourceManager() {
   const { lang } = useI18n();
   const { ensureFresh } = useActions();
   const [sources, setSources] = useState<ConnectedSource[]>([]);
+  const [gscRun, setGscRun] = useState<GSCSyncRun | null>(null);
   const [events, setEvents] = useState<SyncEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -27,6 +31,8 @@ export default function SourceManager() {
   // Modal states
   const [websiteModal, setWebsiteModal] = useState(false);
   const [manualModal, setManualModal] = useState(false);
+  const [gscPropertyModal, setGscPropertyModal] = useState(false);
+  const [gscStatsModal, setGscStatsModal] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
   // Working state for async operations
@@ -44,6 +50,10 @@ export default function SourceManager() {
       setSources(s);
       setEvents(e);
       setError(null);
+      // The sync note is secondary: if it cannot be read, the card still shows the connection state.
+      setGscRun(s.some((x) => x.source_type === 'search_console')
+        ? await loadLatestGSCRun(businessId).catch(() => null)
+        : null);
     } catch (err) {
       console.error('sources load failed', err);
       setError(lang === 'en' ? 'We could not load your sources. Please try again.' : 'No pudimos cargar tus fuentes. Inténtalo de nuevo.');
@@ -72,12 +82,14 @@ export default function SourceManager() {
   const gbpInFlight = cards.some(c => c.entry.id === 'google_business'
     && (c.status === 'in_progress' || c.status === 'selecting' || c.status === 'syncing'));
 
+  const gscInFlight = isGSCSyncRunning(gscRun);
+
   // Re-check while an attempt is in flight so an abandoned one turns into "expired" without a reload.
   useEffect(() => {
-    if (!gbpInFlight) return;
-    const timer = setInterval(() => { void refresh(); }, 30_000);
+    if (!gbpInFlight && !gscInFlight) return;
+    const timer = setInterval(() => { void refresh(); }, gscInFlight ? 10_000 : 30_000);
     return () => clearInterval(timer);
-  }, [gbpInFlight, refresh]);
+  }, [gbpInFlight, gscInFlight, refresh]);
 
   // The URL the owner analysed is their website; record it in the profile when none was declared yet.
   const handleWebsiteAnalyzed = async (url: string) => {
@@ -125,6 +137,27 @@ export default function SourceManager() {
       return;
     }
     window.location.href = result.url;
+  };
+
+  const handleGSCConnect = async () => {
+    if (!businessId) return;
+    setBusySource('search_console');
+    const result = await startGSCConnection(businessId);
+    if (result.status === 'error') {
+      setError(gscErrorMessage(result.code, lang));
+      setBusySource(null);
+      return;
+    }
+    window.location.href = result.url;
+  };
+
+  const handleGSCSync = async () => {
+    if (!businessId) return;
+    setBusySource('search_console');
+    const result = await syncGSC(businessId);
+    if (result.status === 'error') setError(gscErrorMessage(result.code, lang));
+    await refresh();
+    setBusySource(null);
   };
 
   if (loading) {
@@ -205,10 +238,15 @@ export default function SourceManager() {
             lang={lang}
             onConnect={() => {
               if (entry.id === 'google_business') handleGBPConnect();
+              else if (entry.id === 'search_console') handleGSCConnect();
               else if (entry.id === 'website') setWebsiteModal(true);
               else if (entry.id === 'manual') setManualModal(true);
             }}
             onDisconnect={(s) => handleDisconnect(s)}
+            onSelectProperty={entry.id === 'search_console' && businessId ? () => setGscPropertyModal(true) : undefined}
+            gscRun={entry.id === 'search_console' ? gscRun : null}
+            onSync={entry.id === 'search_console' && businessId ? handleGSCSync : undefined}
+            onViewStats={entry.id === 'search_console' && businessId ? () => setGscStatsModal(true) : undefined}
           />
         ))}
         {businessId && <MetaConnectionCard businessId={businessId} lang={lang} />}
@@ -253,7 +291,28 @@ export default function SourceManager() {
         />
       )}
 
+      {gscPropertyModal && businessId && (
+        <GSCPropertySelectModal
+          businessId={businessId}
+          lang={lang}
+          onClose={() => { setGscPropertyModal(false); void refresh(); }}
+          onSelected={() => { setGscPropertyModal(false); void refreshAll(); }}
+        />
+      )}
+
       {/* Manual entry modal */}
+      {gscStatsModal && businessId && (
+        <GSCStatsModal
+          key={businessId}
+          businessId={businessId}
+          lang={lang}
+          runKey={gscRun ? `${gscRun.startedAt}:${gscRun.status}` : 'none'}
+          syncing={busySource === 'search_console' || gscInFlight}
+          onSync={handleGSCSync}
+          onClose={() => setGscStatsModal(false)}
+        />
+      )}
+
       {manualModal && businessId && (
         <ManualEntryModal
           businessId={businessId}

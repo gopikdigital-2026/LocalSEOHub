@@ -4,6 +4,7 @@ import type { BusinessRecord } from '../business-memory/businessRecord';
 import type { GoalId, TimelineEvent } from '../business-memory/types';
 import { AVAILABLE_GOALS } from '../business-memory/engine';
 import { ACTION_RULES, type EvaluationContext } from './rules';
+import { GSC_SOURCE, isGSCRule } from './gscRules';
 import type {
   ActionCandidate,
   ActionCategory,
@@ -112,8 +113,9 @@ export interface SyncPlan {
 const SELF_RESOLVING: ActionSourceType[] = ['BUSINESS_PROFILE', 'SOURCE_REQUIRED', 'VERIFIED_FINDING'];
 
 // Data gaps and findings close only when the data changes; a click must never mark them done.
+// Search Console findings ask for work whose effect only shows weeks later, so the owner can close them.
 export function canMarkDone(action: BusinessAction): boolean {
-  return !SELF_RESOLVING.includes(action.sourceType);
+  return !SELF_RESOLVING.includes(action.sourceType) || isGSCRule(action.ruleId);
 }
 
 export type ActionOutcome = 'executed' | 'data_completed' | 'dismissed' | 'open';
@@ -122,6 +124,12 @@ export function actionOutcome(action: BusinessAction): ActionOutcome {
   if (action.status === 'COMPLETED') return action.metadata.resolved_by === 'condition_met' ? 'data_completed' : 'executed';
   if (action.status === 'DISMISSED') return 'dismissed';
   return 'open';
+}
+
+// A Search Console finding that stops firing means the data moved, not that the owner did the work.
+function autoCloseStatus(action: BusinessAction): 'COMPLETED' | 'DISMISSED' {
+  if (isGSCRule(action.ruleId)) return 'DISMISSED';
+  return SELF_RESOLVING.includes(action.sourceType) ? 'COMPLETED' : 'DISMISSED';
 }
 
 // Open actions whose trigger no longer holds are closed: data gaps that were filled count as done.
@@ -133,9 +141,11 @@ export function planSync(
 ): SyncPlan {
   const candidates = evaluateBusinessState(business, sources, existing, now);
   const firing = new Set(candidates.map((c) => c.ruleId));
+  // A failed read of Search Console says nothing about the findings, so they stay as they are.
+  const gscUnreadable = sources.some((s) => s.sourceType === GSC_SOURCE && s.status === 'unavailable');
   const toResolve = existing
-    .filter((a) => isOpen(a) && !firing.has(a.ruleId))
-    .map((action) => ({ action, status: SELF_RESOLVING.includes(action.sourceType) ? 'COMPLETED' as const : 'DISMISSED' as const }));
+    .filter((a) => isOpen(a) && !firing.has(a.ruleId) && !(gscUnreadable && isGSCRule(a.ruleId)))
+    .map((action) => ({ action, status: autoCloseStatus(action) }));
   return { toInsert: prioritize(dedupCandidates(candidates, existing, now)), toResolve };
 }
 
