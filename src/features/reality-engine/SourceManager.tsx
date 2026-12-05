@@ -3,7 +3,7 @@ import { MapPin, Globe, Unlink, AlertCircle, CheckCircle2, Loader2, Clock, Chevr
 import type { ConnectedSource, SyncEvent, SourceType, ManualEntryData } from './types';
 import { SOURCE_REGISTRY, getSourceEntry } from './registry';
 import { loadLatestGSCRun, loadSources, loadSyncEvents } from './repositories';
-import { connectWebsite, saveManualEntry, disconnectSource, startGBPConnection, startGSCConnection, syncGSC, formatRelativeTime } from './engine';
+import { GSCDisconnectError, connectWebsite, saveManualEntry, disconnectSource, startGBPConnection, startGSCConnection, syncGSC, formatRelativeTime } from './engine';
 import { type GSCSyncRun, gscErrorMessage, isGSCSyncRunning } from './gscStatus';
 import { DataStatusBanner, SourceCard } from './SourceCard';
 import { GSCPropertySelectModal } from './GSCPropertySelectModal';
@@ -27,6 +27,7 @@ export default function SourceManager() {
   const [events, setEvents] = useState<SyncEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Modal states
   const [websiteModal, setWebsiteModal] = useState(false);
@@ -112,11 +113,28 @@ export default function SourceManager() {
       ? 'Disconnecting this source removes its stored data. Continue?'
       : 'Desconectar esta fuente eliminará los datos guardados de ella. ¿Continuar?';
     if (!confirm(question)) return;
+    const isGSC = source.source_type === 'search_console';
     setBusySource(source.source_type as SourceType);
+    setNotice(null);
     try {
-      await disconnectSource(source.id, source.source_type as SourceType, source.source_type === 'google_business' ? source.business_id : undefined);
+      await disconnectSource(
+        source.id,
+        source.source_type as SourceType,
+        source.source_type === 'google_business' || isGSC ? source.business_id : undefined,
+      );
       await refreshAll();
-    } catch { /* refresh will show the error */ }
+      if (isGSC) {
+        setNotice(lang === 'en'
+          ? 'Google Search Console has been disconnected and its access removed.'
+          : 'Google Search Console se ha desconectado y su acceso se ha eliminado.');
+      }
+    } catch (err) {
+      if (err instanceof GSCDisconnectError) {
+        setError(gscErrorMessage(err.code, lang));
+        await refresh();
+      }
+      /* other sources: refresh will show the error */
+    }
     setBusySource(null);
   };
 
@@ -222,6 +240,16 @@ export default function SourceManager() {
           <p className="text-v2-xs text-v2-error-600">{error}</p>
           <button onClick={() => setError(null)} className="ml-auto shrink-0" aria-label={lang === 'en' ? 'Close' : 'Cerrar'}>
             <X size={14} className="text-v2-error-400" />
+          </button>
+        </div>
+      )}
+
+      {notice && (
+        <div role="status" className="flex items-start gap-3 p-4 rounded-v2-xl bg-v2-success-50 border border-v2-success-200">
+          <CheckCircle2 size={16} className="text-v2-success-600 mt-0.5 shrink-0" />
+          <p className="text-v2-xs text-v2-success-700">{notice}</p>
+          <button onClick={() => setNotice(null)} className="ml-auto shrink-0" aria-label={lang === 'en' ? 'Close' : 'Cerrar'}>
+            <X size={14} className="text-v2-success-600" />
           </button>
         </div>
       )}

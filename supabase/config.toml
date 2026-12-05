@@ -25,6 +25,9 @@ verify_jwt = true
 [functions.gsc-oauth-start]
 verify_jwt = true
 
+[functions.gsc-disconnect]
+verify_jwt = true
+
 [functions.stripe-billing]
 verify_jwt = true
 

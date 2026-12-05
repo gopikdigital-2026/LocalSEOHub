@@ -276,7 +276,7 @@ describe('B.3 FIX02 frozen code untouched', () => {
     // A3.7.5.2 RE-PIN (App was ef7f7cdc; config was fc17510c): InternalGuard on the hidden internal route; config appends only
     // [functions.internal-access] verify_jwt = true. Every publishing-engine pin above is unchanged.
     'src/App.tsx': '71f33e7693c5191564c6d6aeceb4811370e12ebac200f2ae3e0d71badbebc3a5', // GSC-03 RE-PIN (was 4466949b): /oauth/search-console/callback + Search Console source. A3.7.6.3 RE-PIN (was f0c81e90): /semana route + /plan redirect
-    'supabase/config.toml': 'bf2c5f15e8a364321b5986ad2bd0f1e6f3164bfcc4c01d9b7bb3c420e1a408da', // GSC-05 RE-PIN (was cd1328d1): appends [functions.gsc-sync] verify_jwt = true. GSC-04 RE-PIN (was bc8d514c): appends gsc-list-properties and gsc-select-property, both verify_jwt true. GSC-03 RE-PIN (was aeda6a05): gsc-oauth-callback verify_jwt false -> true
+    'supabase/config.toml': '7e5ac0def61d087abfa41e78e376f3df60c46fab23406db0d3d70d0d5410f5cf', // GSC-08-FIX01 RE-PIN (was bf2c5f15): adds [functions.gsc-disconnect] verify_jwt = true. GSC-05 RE-PIN (was cd1328d1): appends [functions.gsc-sync] verify_jwt = true. GSC-04 RE-PIN (was bc8d514c): appends gsc-list-properties and gsc-select-property, both verify_jwt true. GSC-03 RE-PIN (was aeda6a05): gsc-oauth-callback verify_jwt false -> true
   };
 
   it('Instagram engine, Graph transport, derivative, FIX01 check, Facebook and App are byte-identical', () => {

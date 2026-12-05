@@ -102,6 +102,14 @@ function isPropertyStage(source: SourceRow): boolean {
 
 export async function resolveContext(deps: GscDeps, req: Request) {
   if (!deps.env("GOOGLE_CLIENT_ID") || !deps.env("GOOGLE_CLIENT_SECRET")) throw new GscFailure("NOT_CONFIGURED", 503);
+  const { userId, businessId, body } = await resolveOwnerBusiness(deps, req);
+  const source = await deps.findSource(userId, businessId);
+  if (!source || !isPropertyStage(source)) throw new GscFailure("NOT_READY", 409);
+  return { userId, businessId, source, body };
+}
+
+// Session user plus the active business they own; the browser-supplied id is only a hint checked against ownership.
+export async function resolveOwnerBusiness(deps: Pick<GscDeps, "getUserId" | "getOwnBusinessId">, req: Request) {
   const auth = req.headers.get("Authorization") ?? "";
   const jwt = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   const userId = jwt ? await deps.getUserId(jwt) : null;
@@ -125,10 +133,7 @@ export async function resolveContext(deps: GscDeps, req: Request) {
     throw e;
   }
   if (!businessId) throw new GscFailure("NO_BUSINESS", 400);
-
-  const source = await deps.findSource(userId, businessId);
-  if (!source || !isPropertyStage(source)) throw new GscFailure("NOT_READY", 409);
-  return { userId, businessId, source, body };
+  return { userId, businessId, body };
 }
 
 const EXPIRY_MARGIN_MS = 60_000;

@@ -197,7 +197,8 @@ describe('FIX02C · interface disconnect propagation', () => {
     mocks.invoke.mockResolvedValue({ data: { success: true }, error: null });
     await disconnectSource('source-b', 'google_business', 'biz-b');
     expect(mocks.invoke).toHaveBeenLastCalledWith('gbp-disconnect', { body: { businessId: 'biz-b' } });
-    expect(source('src/features/reality-engine/SourceManager.tsx')).toContain("source.source_type === 'google_business' ? source.business_id : undefined");
+    // GSC-08-FIX01 RE-PIN (was "source.source_type === 'google_business' ? source.business_id : undefined"): Search Console also passes its business.
+    expect(source('src/features/reality-engine/SourceManager.tsx')).toContain("source.source_type === 'google_business' || isGSC ? source.business_id : undefined");
   });
 
   it('single-business caller without id retains server auto resolution', async () => {

@@ -103,7 +103,22 @@ export async function saveManualEntry(
 
 // ─── Disconnect any source ──────────────────────────────────────────────────
 
+export class GSCDisconnectError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = 'GSCDisconnectError';
+  }
+}
+
 export async function disconnectSource(sourceId: string, sourceType: SourceType, businessId?: string) {
+  if (sourceType === 'search_console') {
+    // The server clears the credentials and records the event; only a confirmed result counts.
+    const body = await invokeForBody('gsc-disconnect', businessId ? { businessId } : {});
+    if (body?.status !== 'disconnected') {
+      throw new GSCDisconnectError(typeof body?.code === 'string' ? body.code : 'INTERNAL_ERROR');
+    }
+    return;
+  }
   await addSyncEvent(sourceId, sourceType, 'source_disconnected', 'Fuente desconectada');
   if (sourceType === 'google_business') {
     // Revocation and credential removal happen server-side; the browser never sees the tokens.

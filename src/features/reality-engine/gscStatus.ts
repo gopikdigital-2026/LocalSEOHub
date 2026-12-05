@@ -65,6 +65,14 @@ const GSC_ERROR_MESSAGES: Record<string, Record<Lang, string>> = {
     es: 'Tu sesión ha caducado. Inicia sesión y vuelve a conectar Search Console desde Fuentes.',
     en: 'Your session has expired. Sign in and connect Search Console again from Sources.',
   },
+  DISCONNECT_FAILED: {
+    es: 'No pudimos desconectar Search Console. La conexión sigue activa; vuelve a intentarlo.',
+    en: 'We could not disconnect Search Console. The connection is still active; please try again.',
+  },
+  DISCONNECT_INCOMPLETE: {
+    es: 'No pudimos confirmar que la desconexión de Search Console se completara. Vuelve a intentarlo.',
+    en: 'We could not confirm that Search Console was fully disconnected. Please try again.',
+  },
   MISSING_STATE: {
     es: 'No recibimos la respuesta de Google. Vuelve a empezar desde Fuentes.',
     en: 'We did not receive Google\'s response. Start again from Sources.',
