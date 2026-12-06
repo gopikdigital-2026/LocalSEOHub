@@ -50,7 +50,7 @@ export default function FirstValueFlow() {
   const { lang } = useI18n();
   const t = TEXT[lang];
   const copy = onboardingCopy(lang);
-  const { session } = useAuth();
+  const { session, loading: sessionLoading } = useAuth();
   const userId = session?.user?.id ?? '';
   const { currentBusiness, businessId: resolvedBusinessId, updateBusiness, loading: businessLoading, error: businessError } = useBusiness();
   const businessId = resolvedBusinessId ?? '';
@@ -144,6 +144,14 @@ export default function FirstValueFlow() {
   useEffect(() => {
     if (screen === 'finishing' && state && !stepError && !finishingRef.current) void finish(state);
   }, [screen, state, stepError, finish]);
+
+  if (sessionLoading) {
+    return (
+      <FlowShell lang={lang}>
+        <LoadingState message={t.loading} />
+      </FlowShell>
+    );
+  }
 
   if (!userId) {
     return (

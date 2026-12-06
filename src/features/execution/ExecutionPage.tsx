@@ -76,7 +76,7 @@ export default function ExecutionPage() {
     onStateChange: setExecutionState,
     onBack: handleBack,
     // The workspace marks itself done immediately; if the save fails we roll that back so nothing claims a false success.
-    onCompleted: selfAttestable
+    onCompleted: selfAttestable && !locked
       ? () => { complete(action).then(() => setSaveError(false)).catch(() => { setExecutionState(beforeCompletion); setSaveError(true); }); }
       : undefined,
     prepared: improvementTarget(action) ? <ImprovementPanel action={action} onNavigate={navigate} /> : undefined,

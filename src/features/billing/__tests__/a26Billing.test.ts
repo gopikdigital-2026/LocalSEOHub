@@ -155,9 +155,11 @@ describe('A2.6 · commercial model and price authority', () => {
     expect(trialSql).toContain("v_now + interval '7 days'");
   });
 
-  it('5. price is resolved from server config (env or lookup key), never from the client', () => {
+  // F3-02-FIX01: the lookup-key fallback was removed; STRIPE_PRICE_ID is the only price source.
+  it('5. price is resolved only from server config STRIPE_PRICE_ID, never from the client or a lookup key', () => {
     expect(billingIndex).toContain("Deno.env.get('STRIPE_PRICE_ID')");
-    expect(billingIndex).toContain("'localseohub_monthly_eur_999'");
+    expect(billingIndex).not.toContain("'localseohub_monthly_eur_999'");
+    expect(billingIndex).not.toContain('lookup_keys');
   });
 
   it.each([

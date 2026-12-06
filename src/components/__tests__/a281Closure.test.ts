@@ -40,9 +40,11 @@ describe('A2.8.1 closure · auth and billing untouched', () => {
     'src/app-v2/returnTo.ts': '04fa9767cf923c5681157ea6cff91fa932ae243dcb4d14417fa6c8ee580d3029',
     'src/hooks/useAuth.ts': '83f4bb09ff2f0d6e946acbaaf40c6cc3e7ad2ede428a7104cab879432bdd4a79',
     'supabase/functions/signup-instant/index.ts': 'c0190a574b4ea40a2da0aaff4ed17352c16334cddd433ab7907d506739d2e78b',
-    'supabase/functions/stripe-billing/handler.ts': 'ee146827c8807dc73bfa815ab0eaed0e7e152ff102aacab6009e5ba0d1964889',
+    // F3-02-FIX01 RE-PIN: checkout refuses prices outside the plan set (D1).
+    'supabase/functions/stripe-billing/handler.ts': 'e8bebb0fe8de8512912798c0a0ee3cb6e33efb74e9633dcb939b7ef37160be64',
     'supabase/functions/stripe-billing/logic.ts': '5c4aacd4b7434e69d50fdffdc55bd942b3bf510a1ef4b07ae6d035e2541b227d',
-    'supabase/functions/stripe-billing/index.ts': 'dafb108ae7988ed0a2fcd00ea1ad7f50aa31415829a0c32c3341dad41001c2ed',
+    // F3-02-FIX01 RE-PIN: lookup-key price fallback removed (D1).
+    'supabase/functions/stripe-billing/index.ts': '996a4057a0a3038a89fa1eab9c39de30b9c0e2e196a8e28233e8951e8c5a28de',
     'supabase/functions/stripe-webhook/handler.ts': '942cfbf83aef8524d35d692c49210f357cf86ac5b171bf177c1dbfc5ccdbd1ee',
     'supabase/functions/stripe-webhook/logic.ts': 'fbf86fce0e91b8cbee1591f070de1cd2eb8590f0376b42a8bf78e3b362a4c508',
     'supabase/functions/stripe-webhook/index.ts': '484c39f7e3fa4b5a60a32bb0af1a40d37d5a8ac6ad86d396376c5b1ed74f2ffb',

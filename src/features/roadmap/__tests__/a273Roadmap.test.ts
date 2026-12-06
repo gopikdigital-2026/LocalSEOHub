@@ -61,8 +61,8 @@ const FROZEN: Record<string, string> = {
   'src/features/action-layer/ActionDetail.tsx': '1444e520b6bf497e5b710b13184837d59b67114efaf31ed4d00307a0a0ed8336',
   'src/features/today-intelligence/copy.ts': '064f5308a14b2274efbcd9008b9012ad2c93e83c1ceb8e49170879211653ec1f',
   'src/features/today-intelligence/TodayPriorities.tsx': 'c7e6555cc8bbbc516c92948a9ea6e0c6b7e862321fd5aff8c2fda7cfce7074ef',
-  'src/app-v2/routes/TodayPage.tsx': '78cdf392ae270d805046632ecb5e0b4872134d8a6ff5f24bd91b0f0a9e8129da', // AUTHORIZED A3.5.4.4.1 TODAYPAGE INTEGRATION RE-PIN
-  'src/features/dashboard/TodaysMissions.tsx': '22684ca84042aa83ef018bb7855e4493a6338eb2cc880359b5a10c011a91b79d',
+  'src/app-v2/routes/TodayPage.tsx': '0dbc58d438614a5bb5903367186c0d3d5f790634dbe148bb86356132b4c730b6', // F3-01-FIX01 RE-PIN
+  'src/features/dashboard/TodaysMissions.tsx': 'c0cc52fab7f0a1b98a28bf8e2961e91e7ebdb09c03ce137f2367b45ed51e26bf', // F3-01-FIX01 RE-PIN
   'src/features/actions/engine.ts': 'e6e75595d12b2f2d3b4c91321aa7752803fe69c7c4745346a820a65e47842d63', // F2-CIERRE-FIX01 RE-PIN (was 01d61e6d75bfc56b): GBP/web findings held while their source syncs or fails, dismissed on disconnect. GSC-07-FIX01 RE-PIN (was 549546e3a238a92d): lapsed GSC findings auto-dismissed; GSC-07 RE-PIN (was 2fa3eb2913328eb1)
   'src/features/actions/rules.ts': 'f6593341e3de16d486d845b1fa8ff8649fa96fd642ca5af8549e956a1ce2c854', // GSC-07 RE-PIN (was d32c4bb98a2819f7)
   'src/features/actions/repository.ts': '0aff1a5a1c9fa7386d997443e816b3b16a77ac4530d96d1d3e8ec722691ee584',

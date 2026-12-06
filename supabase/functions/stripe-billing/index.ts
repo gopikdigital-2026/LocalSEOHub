@@ -8,7 +8,7 @@ const stripeSecret = Deno.env.get('STRIPE_SECRET_KEY')!;
 const stripe = new Stripe(stripeSecret, { appInfo: { name: 'Bolt Integration', version: '1.0.0' } });
 const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
-const PRICE_LOOKUP_KEY = 'localseohub_monthly_eur_999';
+const planPriceIds = planPriceIdsFromEnv(Deno.env.get('STRIPE_PRICE_ID'));
 const expectLive = /^(sk|rk)_live_/.test(stripeSecret);
 
 async function retrievePrice(id: string): Promise<StripePriceLike | null> {
@@ -21,7 +21,7 @@ async function retrievePrice(id: string): Promise<StripePriceLike | null> {
 
 const handle = createBillingHandler({
   siteUrl: Deno.env.get('SITE_URL'),
-  planPriceIds: planPriceIdsFromEnv(Deno.env.get('STRIPE_PRICE_ID')),
+  planPriceIds,
 
   async getUser(authorization) {
     const token = authorization.replace(/^Bearer\s+/i, '');
@@ -72,17 +72,11 @@ const handle = createBillingHandler({
   },
 
   async resolvePrice() {
-    // Never fall back to another price when one is configured: a wrong fallback would charge for a different product.
-    const configured = Deno.env.get('STRIPE_PRICE_ID')?.trim().replace(/^["']|["']$/g, '');
-    let price: StripePriceLike | null;
-    if (configured) {
-      price = await retrievePrice(configured);
-      if (!price) return { ok: false as const, reason: 'configured_price_not_found_for_this_stripe_key' };
-    } else {
-      const byLookup = await stripe.prices.list({ lookup_keys: [PRICE_LOOKUP_KEY], active: true, limit: 1 });
-      price = (byLookup.data[0] as unknown as StripePriceLike) ?? null;
-      if (!price) return { ok: false as const, reason: 'price_not_configured' };
-    }
+    // Only STRIPE_PRICE_ID may be sold: the webhook recognises no other price, so any fallback would charge without Premium.
+    const [configured] = [...planPriceIds];
+    if (!configured) return { ok: false as const, reason: 'price_not_configured' };
+    const price = await retrievePrice(configured);
+    if (!price) return { ok: false as const, reason: 'configured_price_not_found_for_this_stripe_key' };
     const check = validatePrice(price, expectLive);
     return check.ok ? { ok: true as const, priceId: price.id } : { ok: false as const, reason: check.reason };
   },

@@ -41,7 +41,7 @@ const FROZEN: Record<string, string> = {
   'src/features/action-layer/copy.ts': '3dbbe24bcd674fd9f684bf6a2a5a40862ca1ca49ab4efcc86471ec035c54330d',
   'src/features/action-layer/ActionDetail.tsx': '1444e520b6bf497e5b710b13184837d59b67114efaf31ed4d00307a0a0ed8336',
   'src/App.tsx': '71f33e7693c5191564c6d6aeceb4811370e12ebac200f2ae3e0d71badbebc3a5', // GSC-03 RE-PIN (was 4466949b): /oauth/search-console/callback + Search Console source. A3.7.6.3 RE-PIN (was f0c81e90): /semana route + /plan redirect. Earlier: A3.7.5.2 RE-PIN (was ef7f7cdc): InternalGuard wraps the hidden internal layout route; diff = 1 import + 1 wrapped Route element. A3.7.4.3 GATE A RE-PIN (was 81b0de7c): read-only Instagram harness panel on the same hidden route. A3.7.4.2 HARNESS RE-PIN (was 7902658f): Facebook single-photo harness panel on the same hidden /internal/publications-validation route
-  'src/features/dashboard/TodaysMissions.tsx': '22684ca84042aa83ef018bb7855e4493a6338eb2cc880359b5a10c011a91b79d',
+  'src/features/dashboard/TodaysMissions.tsx': 'c0cc52fab7f0a1b98a28bf8e2961e91e7ebdb09c03ce137f2367b45ed51e26bf', // F3-01-FIX01 RE-PIN
 };
 const frozen = (p: string) => expect(sha(p), p).toBe(FROZEN[p]);
 

@@ -523,7 +523,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: 7604254ae7187773688819b2d4f08c8cef21cb658075f055b57065e25533b20c)
       // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 89a050bdfd1320c40de0655aed0bfa202e69a3098e28316ec4b2bb94a5a28dff)
       // F2-CIERRE-FIX01 RE-PIN: engine/ActionsProvider pins for source-state holds and mid-session trial end (was now: ccb44cf7ea4d22a8c1209cf37e7e73834f355b424e94879d8d7985b0000ccf9c)
-      now: '87e787216221bcda5b5e2a19c0ecb7a655cdb252e41f5ee67a126b6611cedca6',
+      // F3-01-FIX01 RE-PIN: TodayPage/TodaysMissions pins for read-only missions with expired trial (was now: 87e787216221bcda5b5e2a19c0ecb7a655cdb252e41f5ee67a126b6611cedca6)
+      now: 'bb87855958ca752662d6394de4ba2c50a6765e2137f784f6382e50ada576876f',
     },
     'src/features/roadmap/__tests__/a273Roadmap.test.ts': {
       was: '1fd5954c53ffa07da661db906f323ede4fffa5509fc66c23e21d2e150cf1fb94',
@@ -535,7 +536,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: b94290d9ea541d1cdb3fd283d7db83a8ef1c5293956cb104243c89a56d2d93b5)
       // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 1741b6290abe3f387bb146a80db9b75b4df04b877f4047bb4a713b9e82c9297a)
       // F2-CIERRE-FIX01 RE-PIN: engine/ActionsProvider pins for source-state holds and mid-session trial end (was now: ac94ec2e29db6a49d1a97c6fd2f27e6c225893210d240fb655ef6a53b46d2fda)
-      now: 'dadac903429387d01b7e240f54acbc0775a74058e5873a092fe68ed7b4c4c04b',
+      // F3-01-FIX01 RE-PIN: TodayPage/TodaysMissions pins for read-only missions with expired trial (was now: dadac903429387d01b7e240f54acbc0775a74058e5873a092fe68ed7b4c4c04b)
+      now: '047f67119f012cfb23069562b5cae41772ae5a6887e6c35e1d1e6e26890048d7',
     },
     'src/features/today-intelligence/__tests__/a272TodayIntelligence.test.ts': {
       was: 'e71fbc7bef4ea63c746bc1ce1b360c8c6529e7c3906b5447d9945a5419fbcf9f',
@@ -543,7 +545,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // A3.7.5.2 RE-PIN: App pin + migration count 61->62 + a3752 exclusion (was now: 3692440117ca7c82d7d3ebe4bad98a06f601c6e8d7dccd71fe09214b8544677c)
       // A3.7.6.3 RE-PIN: App pin + route count for /semana (was now: e49985e42a77136fd31135bf778cd3d33e331665db3ec6c0a4db2fbe5ad2820a)
       // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: f372c5e61d2a31e60a851493bdaf775c1bac235a9652a0f0482e4104197c64bb)
-      now: 'b66f24c0d7759c7ea8a606bafb7ce559425f82cb561ce3cc636b85f0f9bc2df7',
+      // F3-01-FIX01 RE-PIN: TodayPage/TodaysMissions pins for read-only missions with expired trial (was now: b66f24c0d7759c7ea8a606bafb7ce559425f82cb561ce3cc636b85f0f9bc2df7)
+      now: 'a3d2ad8a8cd66c7a441c8f17b3cdd74edaa7bba716253370378875f6ea474c64',
     },
     // Split so the a3542 isolation guard (no literal reference to that layer outside it) keeps holding.
     ['src/features/social' + '-intelligence/integration/__tests__/a3544SocialIntegration.test.ts']: {

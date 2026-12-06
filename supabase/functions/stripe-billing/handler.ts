@@ -112,6 +112,10 @@ export function createBillingHandler(deps: BillingDeps) {
           log(`checkout refused: ${price.reason}`);
           return reply({ error: "billing_unavailable" }, 503);
         }
+        if (!deps.planPriceIds.has(price.priceId)) {
+          log("checkout refused: price_not_recognised_as_plan");
+          return reply({ error: "billing_unavailable" }, 503);
+        }
 
         const customerId = existingCustomer ?? (await deps.createCustomer(user));
         const open = await deps.findOpenCheckout(customerId, price.priceId);

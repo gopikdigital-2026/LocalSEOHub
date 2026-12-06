@@ -45,6 +45,7 @@ const ACTION_ERRORS = {
     dismiss: 'No hemos podido descartarla. Inténtalo de nuevo.',
     locked: 'Para esto necesitas una prueba activa o una suscripción. Tus acciones siguen guardadas.',
     close: 'Cerrar',
+    view: 'Ver',
   },
   en: {
     start: "We couldn't start this action. Please try again.",
@@ -52,12 +53,13 @@ const ACTION_ERRORS = {
     dismiss: "We couldn't dismiss it. Please try again.",
     locked: 'This needs an active trial or subscription. Your actions are still saved.',
     close: 'Close',
+    view: 'View',
   },
 };
 
 const PRIORITY_IMPACT = { HIGH: 'high', MEDIUM: 'medium', LOW: 'low' } as const;
 
-function toDashboardAction(action: BusinessAction, lang: ActionLang): DashboardAction {
+function toDashboardAction(action: BusinessAction, lang: ActionLang, locked: boolean): DashboardAction {
   const copy = localizeAction(action, lang);
   return {
     id: action.id,
@@ -69,7 +71,7 @@ function toDashboardAction(action: BusinessAction, lang: ActionLang): DashboardA
     priorityLabel: PRIORITY_LABELS[lang][action.priority],
     estimatedMinutes: action.effortMinutes,
     origin: actionOrigin(action.sourceType),
-    ctaLabel: ctaLabel(action, lang),
+    ctaLabel: locked ? ACTION_ERRORS[lang].view : ctaLabel(action, lang),
     canMarkDone: canMarkDone(action),
     improveTo: offersImprovement(action) ? `/ejecutar/${action.id}` : undefined,
   };
@@ -182,7 +184,7 @@ export default function TodayPage() {
     const action = byId(item.id);
     if (!action) return;
     setActionError(null);
-    if (action.status === 'PENDING') {
+    if (!locked && action.status === 'PENDING') {
       try {
         await start(action);
       } catch (err) {
@@ -194,13 +196,13 @@ export default function TodayPage() {
   };
   const onComplete = (item: DashboardAction) => {
     const a = byId(item.id);
-    if (!a) return;
+    if (!a || locked) return;
     setActionError(null);
     complete(a).catch(failWith(errors.complete));
   };
   const onDismiss = (item: DashboardAction) => {
     const a = byId(item.id);
-    if (!a) return;
+    if (!a || locked) return;
     setActionError(null);
     dismiss(a).catch(failWith(errors.dismiss));
   };
@@ -254,8 +256,9 @@ export default function TodayPage() {
           {priorities && <TodayPriorities actions={priorities} lang={lang} />}
           <SocialIntegrationCard consumer="hoy" businessId={business?.id ?? null} lang={lang} />
           <TodaysMissions
-            actions={today.map((a) => toDashboardAction(a, lang))}
+            actions={today.map((a) => toDashboardAction(a, lang, locked))}
             state={todayState}
+            locked={locked}
             lang={lang}
             onRetry={refresh}
             onNavigate={navigate}

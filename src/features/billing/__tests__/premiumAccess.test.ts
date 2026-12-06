@@ -229,10 +229,11 @@ describe('every premium function enforces entitlement first (source)', () => {
     for (const d of dirs) expect(config, d).toContain(`[functions.${d}]`);
   });
 
+  // F3-02-FIX01: price now read once via planPriceIdsFromEnv (shared with Premium recognition), no lookup fallback.
   it('G6 billing never falls back to a different product price when one is configured', () => {
     const src = read('stripe-billing');
-    expect(src).not.toMatch(/LEGACY_PRICE_ID|price_1TcAMB/);
-    expect(src).toContain("Deno.env.get('STRIPE_PRICE_ID')?.trim()");
+    expect(src).not.toMatch(/LEGACY_PRICE_ID|price_1TcAMB|lookup_keys/);
+    expect(src).toContain("planPriceIdsFromEnv(Deno.env.get('STRIPE_PRICE_ID'))");
     expect(src).toContain('configured_price_not_found_for_this_stripe_key');
   });
 

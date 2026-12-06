@@ -10,6 +10,7 @@ const LABELS = {
   es: {
     heading: 'Misiones de hoy', one: 'misión', many: 'misiones', why: 'Por qué', value: 'Qué ganas',
     priority: 'Prioridad', done: 'Marcar como completada', dismiss: 'Descartar',
+    lockedHint: 'Necesitas una prueba activa o una suscripción',
     estimate: (m: number) => `Estimado: ~${m} min`, autoClose: 'Se cierra sola al guardar el dato',
     emptyTitle: 'No hay acciones para hoy ahora mismo',
     emptyText: 'Cuando haya algo útil que hacer en tu negocio aparecerá aquí. Mientras tanto puedes revisar tu plan semanal.',
@@ -27,6 +28,7 @@ const LABELS = {
   en: {
     heading: "Today's missions", one: 'mission', many: 'missions', why: 'Why', value: 'What you gain',
     priority: 'Priority', done: 'Mark as completed', dismiss: 'Dismiss',
+    lockedHint: 'Needs an active trial or subscription',
     estimate: (m: number) => `Estimate: ~${m} min`, autoClose: 'Closes on its own once the detail is saved',
     emptyTitle: 'There are no actions for today right now',
     emptyText: 'When there is something useful to do for your business it will show up here. Meanwhile you can review your weekly plan.',
@@ -47,6 +49,7 @@ interface TodaysMissionsProps {
   actions: DashboardAction[];
   state: TodayState;
   lang?: Lang;
+  locked?: boolean;
   onRetry?: () => void;
   onNavigate: (path: string) => void;
   onExecute: (action: DashboardAction) => void;
@@ -132,7 +135,7 @@ function EmptyBody({ state, l, onRetry, onNavigate }: {
 }
 
 export default function TodaysMissions({
-  actions, state, lang = 'es', onRetry, onNavigate, onExecute, onComplete, onDismiss,
+  actions, state, lang = 'es', locked = false, onRetry, onNavigate, onExecute, onComplete, onDismiss,
 }: TodaysMissionsProps) {
   const l = LABELS[lang];
 
@@ -189,7 +192,9 @@ export default function TodaysMissions({
                   {action.canMarkDone ? (
                     <button
                       onClick={() => onComplete(action)}
-                      className="inline-flex items-center gap-1.5 rounded-v2-lg border border-v2-border-light px-3 py-1.5 text-v2-xs font-medium text-v2-text-secondary hover:border-v2-success-300 hover:text-v2-success-600 transition-colors"
+                      disabled={locked}
+                      title={locked ? l.lockedHint : undefined}
+                      className="inline-flex items-center gap-1.5 rounded-v2-lg border border-v2-border-light px-3 py-1.5 text-v2-xs font-medium text-v2-text-secondary hover:border-v2-success-300 hover:text-v2-success-600 transition-colors disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-v2-border-light disabled:hover:text-v2-text-secondary"
                     >
                       <Check size={12} /> {l.done}
                     </button>
@@ -207,9 +212,10 @@ export default function TodaysMissions({
 
               <button
                 onClick={() => onDismiss(action)}
+                disabled={locked}
                 aria-label={l.dismiss}
-                title={l.dismiss}
-                className="shrink-0 p-1.5 rounded-v2-md text-v2-neutral-400 hover:text-v2-text-primary hover:bg-v2-neutral-100 transition-colors"
+                title={locked ? l.lockedHint : l.dismiss}
+                className="shrink-0 p-1.5 rounded-v2-md text-v2-neutral-400 hover:text-v2-text-primary hover:bg-v2-neutral-100 transition-colors disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-v2-neutral-400"
               >
                 <X size={14} />
               </button>
