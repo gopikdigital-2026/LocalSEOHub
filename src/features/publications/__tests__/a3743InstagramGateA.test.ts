@@ -794,7 +794,8 @@ describe('A3.7.4.3 channel isolation and boundaries', () => {
       // GSC-03 RE-PIN (was d8e3c1d5): only AUTHORIZED_REPINS "now" hashes changed for the Search Console route.
       // GSC-07 RE-PIN (was 7c17cdd0): only AUTHORIZED_REPINS "now" hashes changed for the actions engine pins.
       // GSC-07-FIX01 RE-PIN (was 8ee10c12): only AUTHORIZED_REPINS "now" hashes changed for the engine pin.
-      'src/features/publications/__tests__/a3741MetaPublishingFoundation.test.ts': '1ef6c902125698998dfb748a89b6f8321190e1024a4b3fc94c4419cc5950d73c',
+      // F2-CIERRE-FIX01 RE-PIN (was 1ef6c902): only AUTHORIZED_REPINS "now" hashes changed for the engine/ActionsProvider pins.
+      'src/features/publications/__tests__/a3741MetaPublishingFoundation.test.ts': 'e96830e9647ec4df2d3a34abc472ba5e2dfed15aba610aef7012404d60ee802a',
     };
     for (const [p, h] of Object.entries(frozen)) expect([p, sha(p)]).toEqual([p, h]);
     expect(MIGRATION).toContain("publication_channel_text_issue(v_text, CASE p_channel WHEN 'facebook' THEN 5000 ELSE 2200 END)");

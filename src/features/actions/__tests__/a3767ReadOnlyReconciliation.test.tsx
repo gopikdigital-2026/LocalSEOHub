@@ -255,7 +255,7 @@ describe('A3.7.6.7 copy and protected surfaces', () => {
     expect(h('src/features/meta-connection/metaStatus.ts')).toBe('50845c8d1b85d2be');
     expect(h('src/features/meta-connection/MetaPageSelectModal.tsx')).toBe('e4e5b66a372e97c8');
     expect(h('src/features/meta-connection/MetaCallbackPage.tsx')).toBe('5bfc455450d14345');
-    expect(h('src/features/actions/engine.ts')).toBe('01d61e6d75bfc56b'); // GSC-07-FIX01 RE-PIN (was 549546e3a238a92d); GSC-07 RE-PIN (was 2fa3eb2913328eb1)
+    expect(h('src/features/actions/engine.ts')).toBe('e6e75595d12b2f2d'); // F2-CIERRE-FIX01 RE-PIN (was 01d61e6d75bfc56b): GBP/web findings held while their source syncs or fails, dismissed on disconnect. GSC-07-FIX01 RE-PIN (was 549546e3a238a92d); GSC-07 RE-PIN (was 2fa3eb2913328eb1)
     expect(h('src/features/actions/rules.ts')).toBe('f6593341e3de16d4'); // GSC-07 RE-PIN (was d32c4bb98a2819f7)
     expect(h('src/features/actions/repository.ts')).toBe('0aff1a5a1c9fa738');
   });

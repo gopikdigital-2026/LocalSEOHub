@@ -522,7 +522,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: 82259ae5a94c5a22a70551dc342a801aa107e9128439d83ffb0303213edac365)
       // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: 7604254ae7187773688819b2d4f08c8cef21cb658075f055b57065e25533b20c)
       // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 89a050bdfd1320c40de0655aed0bfa202e69a3098e28316ec4b2bb94a5a28dff)
-      now: 'ccb44cf7ea4d22a8c1209cf37e7e73834f355b424e94879d8d7985b0000ccf9c',
+      // F2-CIERRE-FIX01 RE-PIN: engine/ActionsProvider pins for source-state holds and mid-session trial end (was now: ccb44cf7ea4d22a8c1209cf37e7e73834f355b424e94879d8d7985b0000ccf9c)
+      now: '87e787216221bcda5b5e2a19c0ecb7a655cdb252e41f5ee67a126b6611cedca6',
     },
     'src/features/roadmap/__tests__/a273Roadmap.test.ts': {
       was: '1fd5954c53ffa07da661db906f323ede4fffa5509fc66c23e21d2e150cf1fb94',
@@ -533,7 +534,8 @@ describe('A3.7.4.1 · K. Freeze and scope', () => {
       // GSC-03 RE-PIN: App pin + route count for /oauth/search-console/callback (was now: fb9fd0510e45f2ec314f3f2d43bb1c4262ca2c052092a03aa8f937f5d6953748)
       // GSC-07 RE-PIN: engine/rules/ActionsProvider pins for Search Console recommendations (was now: b94290d9ea541d1cdb3fd283d7db83a8ef1c5293956cb104243c89a56d2d93b5)
       // GSC-07-FIX01 RE-PIN: engine pin for auto-dismissed GSC findings (was now: 1741b6290abe3f387bb146a80db9b75b4df04b877f4047bb4a713b9e82c9297a)
-      now: 'ac94ec2e29db6a49d1a97c6fd2f27e6c225893210d240fb655ef6a53b46d2fda',
+      // F2-CIERRE-FIX01 RE-PIN: engine/ActionsProvider pins for source-state holds and mid-session trial end (was now: ac94ec2e29db6a49d1a97c6fd2f27e6c225893210d240fb655ef6a53b46d2fda)
+      now: 'dadac903429387d01b7e240f54acbc0775a74058e5873a092fe68ed7b4c4c04b',
     },
     'src/features/today-intelligence/__tests__/a272TodayIntelligence.test.ts': {
       was: 'e71fbc7bef4ea63c746bc1ce1b360c8c6529e7c3906b5447d9945a5419fbcf9f',

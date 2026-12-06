@@ -46,7 +46,7 @@ async function loadSourceSnapshots(businessId: string): Promise<SourceSnapshot[]
 
 export default function ActionsProvider({ children }: { children: React.ReactNode }) {
   const { currentBusiness, userId } = useBusiness();
-  const { hasPremium, error: billingError } = useBilling();
+  const { hasPremium, error: billingError, refresh: refreshBilling } = useBilling();
   const billingSettled = hasPremium !== null || billingError;
   const canWrite = hasPremium === true;
   const { lang } = useI18n();
@@ -110,6 +110,12 @@ export default function ActionsProvider({ children }: { children: React.ReactNod
         setError(null);
         void activate({ type: 'recommendations_available', count: openActions(result.actions).length });
       } catch {
+        // A trial that ended mid-session makes the server reject writes; show the locked view, not a failure.
+        const billing = await refreshBilling();
+        if (billing && !billing.hasPremium) {
+          setError(null);
+          return;
+        }
         setError(lang === 'en'
           ? 'We could not load your actions. Please try again in a few seconds.'
           : 'No hemos podido cargar tus acciones. Inténtalo de nuevo en unos segundos.');
@@ -121,7 +127,7 @@ export default function ActionsProvider({ children }: { children: React.ReactNod
     })();
     inFlight.current = job;
     return job;
-  }, [currentBusiness, activate, billingSettled, canWrite, lang]);
+  }, [currentBusiness, activate, billingSettled, canWrite, lang, refreshBilling]);
 
   useEffect(() => {
     if (!currentBusiness) {
@@ -150,7 +156,14 @@ export default function ActionsProvider({ children }: { children: React.ReactNod
   const transition = useCallback(async (action: BusinessAction, to: 'IN_PROGRESS' | 'COMPLETED' | 'DISMISSED') => {
     if (!canWrite) throw new PremiumRequiredError();
     if (to === 'COMPLETED' && !canMarkDone(action)) throw new Error('resolves_with_data');
-    const updated = await transitionAction(action.id, to);
+    let updated: BusinessAction;
+    try {
+      updated = await transitionAction(action.id, to);
+    } catch (err) {
+      const billing = await refreshBilling();
+      if (billing && !billing.hasPremium) throw new PremiumRequiredError();
+      throw err;
+    }
     replace(updated);
     if (updated.status !== to) return;
     if (to === 'IN_PROGRESS') {
@@ -164,7 +177,7 @@ export default function ActionsProvider({ children }: { children: React.ReactNod
     }
     if (to === 'DISMISSED') trackRecommendationDismissed(updated);
     if (to !== 'IN_PROGRESS') await run(true);
-  }, [run, activate, canWrite]);
+  }, [run, activate, canWrite, refreshBilling]);
 
   const value = useMemo<ActionsContextValue>(() => ({
     actions,

@@ -132,6 +132,31 @@ function autoCloseStatus(action: BusinessAction): 'COMPLETED' | 'DISMISSED' {
   return SELF_RESOLVING.includes(action.sourceType) ? 'COMPLETED' : 'DISMISSED';
 }
 
+type SourceGate = 'hold' | 'dismiss' | null;
+
+const hasFreshData = (s: SourceSnapshot) => s.sourceType === 'google_business'
+  ? Boolean(s.lastSyncAt)
+  : typeof s.metadata.analysis === 'object' && s.metadata.analysis !== null && 'https' in s.metadata.analysis;
+
+// Without fresh data from its source a finding is neither proven fixed nor still valid:
+// a syncing or failing source keeps it open, a removed source discards it without counting as done.
+function sourceGate(ruleId: string, sources: SourceSnapshot[]): SourceGate {
+  const find = (type: string) => sources.find((s) => s.sourceType === type);
+  const gone = (s?: SourceSnapshot) => !s || s.status === 'disconnected';
+  if (ruleId.startsWith('gbp_') || ruleId.startsWith('website_')) {
+    const s = find(ruleId.startsWith('gbp_') ? 'google_business' : 'website');
+    if (gone(s)) return 'dismiss';
+    return s && s.status === 'connected' && hasFreshData(s) ? null : 'hold';
+  }
+  if (ruleId === 'connect_google_business_profile') return find('google_business')?.status === 'syncing' ? 'hold' : null;
+  if (ruleId.startsWith('fix_source_connection:')) {
+    const s = find(ruleId.slice('fix_source_connection:'.length));
+    if (gone(s)) return 'dismiss';
+    return s?.status === 'syncing' ? 'hold' : null;
+  }
+  return null;
+}
+
 // Open actions whose trigger no longer holds are closed: data gaps that were filled count as done.
 export function planSync(
   business: BusinessRecord,
@@ -143,9 +168,13 @@ export function planSync(
   const firing = new Set(candidates.map((c) => c.ruleId));
   // A failed read of Search Console says nothing about the findings, so they stay as they are.
   const gscUnreadable = sources.some((s) => s.sourceType === GSC_SOURCE && s.status === 'unavailable');
-  const toResolve = existing
-    .filter((a) => isOpen(a) && !firing.has(a.ruleId) && !(gscUnreadable && isGSCRule(a.ruleId)))
-    .map((action) => ({ action, status: autoCloseStatus(action) }));
+  const toResolve: SyncPlan['toResolve'] = [];
+  for (const action of existing) {
+    if (!isOpen(action) || firing.has(action.ruleId) || (gscUnreadable && isGSCRule(action.ruleId))) continue;
+    const gate = sourceGate(action.ruleId, sources);
+    if (gate === 'hold') continue;
+    toResolve.push({ action, status: gate === 'dismiss' ? 'DISMISSED' : autoCloseStatus(action) });
+  }
   return { toInsert: prioritize(dedupCandidates(candidates, existing, now)), toResolve };
 }
 
